@@ -46,12 +46,22 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         }
         if (chrome.sidePanel && typeof chrome.sidePanel.open === 'function' && windowId) {
           await chrome.sidePanel.open({ windowId });
-          sendResponse({ ok: true });
+          sendResponse({ ok: true, mode: 'sidepanel' });
         } else {
-          sendResponse({ ok: false, error: 'Side Panel API unavailable.' });
+          // Safari & browsers without chrome.sidePanel: open vocabulary library in a tab
+          await chrome.tabs.create({ url: chrome.runtime.getURL('sidepanel/index.html') });
+          sendResponse({ ok: true, mode: 'tab' });
         }
       } catch (err) {
-        sendResponse({ ok: false, error: err && err.message ? err.message : String(err) });
+        try {
+          await chrome.tabs.create({ url: chrome.runtime.getURL('sidepanel/index.html') });
+          sendResponse({ ok: true, mode: 'tab' });
+        } catch (fallbackErr) {
+          sendResponse({
+            ok: false,
+            error: fallbackErr && fallbackErr.message ? fallbackErr.message : String(fallbackErr),
+          });
+        }
       }
     })();
     return true;
