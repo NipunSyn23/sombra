@@ -1,0 +1,315 @@
+:host {
+  all: initial;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+}
+
+.sombra-tooltip {
+  --bg: rgba(255, 255, 255, 0.97);
+  --bg-subtle: #f4f6f7;
+  --border: rgba(15, 23, 42, 0.12);
+  --text: #111827;
+  --text-muted: #52606d;
+  --accent: #0f766e;
+  --accent-soft: rgba(20, 148, 136, 0.12);
+  --accent-border: rgba(20, 148, 136, 0.35);
+  --kbd-bg: rgba(15, 23, 42, 0.06);
+  --shadow: 0 10px 30px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+  --success: #0d9488;
+
+  position: fixed;
+  top: 0;
+  left: 0;
+  max-width: 340px;
+  min-width: 210px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  padding: 10px 12px 9px;
+  box-sizing: border-box;
+  pointer-events: auto;
+  opacity: 0;
+  transform: translateY(4px) scale(0.985);
+  transition: opacity 150ms ease, transform 150ms ease;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+@media (prefers-color-scheme: dark) {
+  .sombra-tooltip {
+    --bg: rgba(22, 27, 34, 0.97);
+    --bg-subtle: #1f2733;
+    --border: rgba(248, 250, 252, 0.14);
+    --text: #f3f4f6;
+    --text-muted: #9ca3af;
+    --accent: #2dd4bf;
+    --accent-soft: rgba(45, 212, 191, 0.14);
+    --accent-border: rgba(45, 212, 191, 0.38);
+    --kbd-bg: rgba(255, 255, 255, 0.1);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.3);
+    --success: #2dd4bf;
+  }
+}
+
+.sombra-tooltip.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.sombra-tooltip.is-hidden {
+  display: none;
+}
+
+.sombra-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sombra-primary {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sombra-translation {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.sombra-pos {
+  font-size: 11px;
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+.sombra-saved-flash {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--success);
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 160ms ease, transform 160ms ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.sombra-saved-flash.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.sombra-colloquial-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.sombra-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.sombra-colloquial-text {
+  line-height: 1.38;
+  min-width: 0;
+}
+
+.sombra-tier2 {
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sombra-tier2.is-hidden {
+  display: none;
+}
+
+.sombra-loading {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.sombra-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+}
+
+.sombra-literal {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.sombra-idiomatic {
+  color: var(--text);
+}
+
+.sombra-regional-box {
+  background: var(--bg-subtle);
+  border-radius: 7px;
+  padding: 7px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sombra-regional-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sombra-regional-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.sombra-region-chips {
+  display: flex;
+  gap: 4px;
+}
+
+.sombra-chip {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: 5px;
+  padding: 2px 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.sombra-chip:hover {
+  color: var(--text);
+  border-color: var(--accent-border);
+}
+
+.sombra-chip.is-active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+
+.sombra-regional-equiv {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.sombra-regional-note {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.sombra-context {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.45;
+  padding: 6px 8px;
+  border-left: 2px solid var(--accent-border);
+  background: var(--bg-subtle);
+  border-radius: 0 6px 6px 0;
+  word-break: break-word;
+}
+
+.sombra-context strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.sombra-footer {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.sombra-action-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: inherit;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 120ms ease;
+}
+
+.sombra-action-btn:hover {
+  color: var(--accent);
+}
+
+.sombra-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--kbd-bg);
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.sombra-dot {
+  color: var(--border);
+  user-select: none;
+}
