@@ -22,6 +22,16 @@ The load-ready Chrome extension lives inside [`subtext/`](./subtext/) with zero 
 2. Enable **Developer mode**
 3. Click **Load unpacked** and select the `subtext/` folder
 
+## Building for Safari (macOS & iOS)
+
+Requires full **Xcode** from the Mac App Store (`sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`):
+
+```bash
+./scripts/build-safari.sh
+```
+
+Then open `safari/Subtext/Subtext.xcodeproj` in Xcode, build & run, and enable **Subtext** in **Safari → Settings → Extensions**. In Safari, the vocabulary library automatically opens in a dedicated tab (since Safari does not implement `chrome.sidePanel`), and `lib/ai.js` gracefully falls back to the built-in dictionary or an optional native Apple `Translation`/`FoundationModels` bridge.
+
 ## Running Tests & Validation
 
 ```bash

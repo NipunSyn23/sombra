@@ -121,14 +121,17 @@
       if (chrome.sidePanel && typeof chrome.sidePanel.open === 'function' && activeWindowId) {
         await chrome.sidePanel.open({ windowId: activeWindowId });
       } else {
-        await chrome.runtime.sendMessage({
-          type: 'SUBTEXT_OPEN_SIDEPANEL',
-          windowId: activeWindowId,
-        });
+        // Safari and browsers without sidePanel open the library in a dedicated tab
+        await chrome.tabs.create({ url: chrome.runtime.getURL('sidepanel/index.html') });
       }
       window.close();
-    } catch (err) {
-      console.error('[Subtext] Could not open side panel:', err);
+    } catch (_) {
+      try {
+        await chrome.tabs.create({ url: chrome.runtime.getURL('sidepanel/index.html') });
+        window.close();
+      } catch (err) {
+        console.error('[Subtext] Could not open vocabulary library:', err);
+      }
     }
   });
 

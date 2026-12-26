@@ -217,6 +217,31 @@
     return null;
   }
 
+  function isSafariNativeBridgeAvailable() {
+    return Boolean(
+      typeof global.browser !== 'undefined' &&
+        global.browser &&
+        global.browser.runtime &&
+        typeof global.browser.runtime.sendNativeMessage === 'function'
+    );
+  }
+
+  async function querySafariNativeAI(payload) {
+    if (!isSafariNativeBridgeAvailable()) return null;
+    try {
+      const response = await global.browser.runtime.sendNativeMessage(
+        'com.subtext.extension',
+        payload
+      );
+      if (response && typeof response === 'object' && !response.error) {
+        return response;
+      }
+    } catch (_) {
+      // Native host unavailable or not configured; fall back cleanly to dictionary/heuristic
+    }
+    return null;
+  }
+
   async function translate(text, sourceLang, targetLang, options) {
     const clean = String(text || '').trim();
     const src = sourceLang || 'es';
@@ -250,8 +275,23 @@
           };
         }
       } catch (_) {
-        // Fall through to dictionary fallback
+        // Fall through to Safari native bridge / dictionary fallback
       }
+    }
+
+    // Optional Safari native Apple Translation bridge when packaged in Xcode
+    const nativeRes = await querySafariNativeAI({
+      action: 'translate',
+      text: clean,
+      sourceLanguage: src,
+      targetLanguage: tgt,
+    });
+    if (nativeRes && nativeRes.translation) {
+      return {
+        translation: String(nativeRes.translation).trim(),
+        source: 'safari-native',
+        dictionaryMatch: dictMatch,
+      };
     }
 
     if (dictMatch) {
@@ -267,7 +307,7 @@
       source: 'fallback-unavailable',
       dictionaryMatch: null,
       unavailableReason:
-        'On-device Chrome Translator is still downloading or unavailable on this browser.',
+        'On-device Translator is still downloading or unavailable on this browser.',
     };
   }
 
@@ -401,6 +441,19 @@
       } catch (_) {
         // Gracefully use dictionary/translator fallback
       }
+    }
+
+    // Optional Safari native FoundationModels bridge when packaged in Xcode
+    const nativeAnalysis = await querySafariNativeAI({
+      action: 'analyzePhrase',
+      phrase: cleanPhrase,
+      contextSentence: cleanContext,
+      region: reg,
+    });
+    if (nativeAnalysis && nativeAnalysis.translation) {
+      return Object.assign(normalizeBreakdown(nativeAnalysis, fallback), {
+        source: 'safari-native',
+      });
     }
 
     return Object.assign(fallback, {
