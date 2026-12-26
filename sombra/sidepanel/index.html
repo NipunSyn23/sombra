@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sombra Vocabulary</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <div class="layout">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="title-wrap">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <h1>Saved Vocabulary</h1>
+          <span class="count-pill" id="vocab-count">0</span>
+        </div>
+        <div class="export-actions">
+          <button type="button" id="export-csv-btn" class="btn-secondary" title="Export saved words as CSV">
+            Export CSV
+          </button>
+          <button type="button" id="export-anki-btn" class="btn-primary" title="Export Anki-ready TSV">
+            Export Anki (.tsv)
+          </button>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Search words, translations, context, or region…"
+          aria-label="Search saved vocabulary"
+        >
+      </div>
+    </header>
+
+    <main class="content">
+      <div id="vocab-list" class="vocab-list" aria-live="polite"></div>
+
+      <section id="empty-state" class="empty-state is-hidden">
+        <div class="empty-icon" aria-hidden="true">◌</div>
+        <h2 id="empty-title">No saved words yet</h2>
+        <p id="empty-body">
+          Hover over any underlined Spanish word or phrase and press <kbd>S</kbd> to save it here with its full sentence context.
+        </p>
+        <button type="button" id="open-sandbox-btn" class="btn-primary">
+          Open Welcome Sandbox
+        </button>
+      </section>
+    </main>
+  </div>
+
+  <script src="../lib/storage.js"></script>
+  <script src="../lib/dictionary.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

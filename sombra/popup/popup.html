@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sombra</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="popup">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <h1 class="brand-title">Sombra</h1>
+          <p class="brand-sub">Passive Spanish Immersion</p>
+        </div>
+      </div>
+      <label class="switch" title="Enable or disable Sombra">
+        <input type="checkbox" id="master-toggle" aria-label="Enable Sombra">
+        <span class="slider"></span>
+      </label>
+    </header>
+
+    <section class="card domain-card">
+      <div class="domain-info">
+        <span class="label-title">Pause on this site</span>
+        <span class="domain-name" id="current-domain">Loading…</span>
+      </div>
+      <label class="switch switch--small" title="Pause on current domain">
+        <input type="checkbox" id="pause-domain-toggle" aria-label="Pause on this site">
+        <span class="slider"></span>
+      </label>
+    </section>
+
+    <section class="control-group" id="controls-container">
+      <div class="field">
+        <label class="field-label">Mode</label>
+        <div class="segmented" role="radiogroup" aria-label="Immersion mode">
+          <button type="button" class="seg-btn" data-mode="decode" aria-pressed="false">Decode Only</button>
+          <button type="button" class="seg-btn" data-mode="reverse" aria-pressed="false">Reverse</button>
+          <button type="button" class="seg-btn" data-mode="both" aria-pressed="true">Both</button>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label" for="region-select">Region</label>
+          <select id="region-select" class="select">
+            <option value="neutral">Neutral</option>
+            <option value="spain">Spain</option>
+            <option value="mexico">Mexico</option>
+            <option value="argentina">Argentina</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="cefr-select">CEFR Level</label>
+          <select id="cefr-select" class="select">
+            <option value="A2">A2 · Elementary</option>
+            <option value="B1">B1 · Intermediate</option>
+            <option value="B2">B2 · Upper-Int</option>
+            <option value="C1">C1 · Advanced</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-header">
+          <label class="field-label" for="density-slider">Reverse Immersion Density</label>
+          <span class="density-value" id="density-value">5%</span>
+        </div>
+        <input
+          type="range"
+          id="density-slider"
+          class="range"
+          min="2"
+          max="15"
+          step="1"
+          value="5"
+        >
+        <div class="range-scale">
+          <span>2% Subtle</span>
+          <span>15% Rich</span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <button type="button" id="open-sidepanel-btn" class="primary-btn">
+        Open Vocabulary Library
+      </button>
+    </footer>
+  </main>
+
+  <script src="../lib/storage.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

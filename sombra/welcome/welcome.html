@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome to Sombra — Passive Spanish Immersion</title>
+  <link rel="stylesheet" href="welcome.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-name">Sombra</span>
+        <span class="pill">Local-First · On-Device AI</span>
+      </div>
+      <h1>Passive Spanish immersion, whisper-quiet.</h1>
+      <p class="lead">
+        No flashcards to babysit, no noisy highlighter boxes, and no external servers. Pick your Spanish region and level, then try the live sandbox below.
+      </p>
+    </header>
+
+    <section class="setup-grid">
+      <div class="card">
+        <h2>1. Choose your Spanish region</h2>
+        <p class="hint">Tailors colloquialisms, idioms, and Reverse Immersion vocabulary.</p>
+        <div class="option-grid" id="region-options" role="radiogroup" aria-label="Spanish region">
+          <button type="button" class="option-btn" data-region="neutral" aria-pressed="true">
+            <span class="opt-title">Neutral</span>
+            <span class="opt-sub">Pan-Hispanic</span>
+          </button>
+          <button type="button" class="option-btn" data-region="spain" aria-pressed="false">
+            <span class="opt-title">ES Spain</span>
+            <span class="opt-sub">coche · guay · piso</span>
+          </button>
+          <button type="button" class="option-btn" data-region="mexico" aria-pressed="false">
+            <span class="opt-title">MX Mexico</span>
+            <span class="opt-sub">carro · chido · chamba</span>
+          </button>
+          <button type="button" class="option-btn" data-region="argentina" aria-pressed="false">
+            <span class="opt-title">AR Argentina</span>
+            <span class="opt-sub">auto · copado · laburo</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Choose your CEFR level</h2>
+        <p class="hint">Controls which words gently appear on English pages in Reverse Immersion.</p>
+        <div class="option-grid" id="level-options" role="radiogroup" aria-label="CEFR level">
+          <button type="button" class="option-btn" data-level="A2" aria-pressed="false">
+            <span class="opt-title">A2</span>
+            <span class="opt-sub">Everyday basics</span>
+          </button>
+          <button type="button" class="option-btn" data-level="B1" aria-pressed="true">
+            <span class="opt-title">B1</span>
+            <span class="opt-sub">Conversational</span>
+          </button>
+          <button type="button" class="option-btn" data-level="B2" aria-pressed="false">
+            <span class="opt-title">B2</span>
+            <span class="opt-sub">Idioms &amp; nuance</span>
+          </button>
+          <button type="button" class="option-btn" data-level="C1" aria-pressed="false">
+            <span class="opt-title">C1</span>
+            <span class="opt-sub">Advanced fluency</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card sandbox-card">
+      <div class="sandbox-header">
+        <div>
+          <h2>3. Try Sombra live right now</h2>
+          <p class="hint">
+            Hover over any dotted-underlined word below for 250ms. While the tooltip is open, press <kbd>E</kbd> to expand Tier 2, <kbd>S</kbd> to save, or <kbd>K</kbd> to mark known.
+          </p>
+        </div>
+        <button type="button" id="reset-sandbox-btn" class="btn-secondary">Reset Sandbox</button>
+      </div>
+
+      <div class="sandbox-stage" id="sandbox-stage">
+        <p class="sandbox-sentence" data-sombra-sandbox="decode">
+          Con ese comentario lograste dar en el clavo, aunque al principio parecía un desafío difícil.
+        </p>
+        <p class="sandbox-sentence sandbox-sentence--en" data-sombra-sandbox="reverse">
+          After work, I parked my car near the apartment and met a cool friend for coffee.
+        </p>
+      </div>
+
+      <div class="sandbox-checklist" aria-label="Interactive checklist">
+        <span class="check-pill" id="check-save"><span class="check-icon">○</span> Press <kbd>S</kbd> to Save</span>
+        <span class="check-pill" id="check-known"><span class="check-icon">○</span> Press <kbd>K</kbd> to Mark Known</span>
+        <span class="check-pill" id="check-expand"><span class="check-icon">○</span> Press <kbd>E</kbd> for Tier 2 Breakdown</span>
+      </div>
+    </section>
+
+    <footer class="welcome-footer">
+      <div class="ai-status" id="ai-status">Checking Chrome on-device AI availability…</div>
+      <div class="footer-actions">
+        <button type="button" id="open-library-btn" class="btn-primary">Open Saved Vocabulary Side Panel</button>
+      </div>
+    </footer>
+  </main>
+
+  <script src="../lib/storage.js"></script>
+  <script src="../lib/dictionary.js"></script>
+  <script src="../lib/ai.js"></script>
+  <script src="../content/content.js"></script>
+  <script src="welcome.js"></script>
+</body>
+</html>
