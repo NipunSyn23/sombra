@@ -67,8 +67,11 @@
   transform: translateY(0) scale(1);
 }
 
-.subtext-tooltip.is-hidden {
-  display: none;
+.is-hidden,
+.subtext-tooltip.is-hidden,
+.subtext-colloquial-row.is-hidden,
+.subtext-tier2.is-hidden {
+  display: none !important;
 }
 
 .subtext-header {

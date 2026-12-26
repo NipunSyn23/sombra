@@ -659,9 +659,15 @@
           // Decode mode
           const dictMatch = global.SubtextDictionary.lookupSpanish(word, region);
           let translation = dictMatch ? dictMatch.translation : '';
+          let fallbackNote = '';
           if (!translation) {
             const tr = await global.SubtextAI.translate(word, 'es', 'en', { region });
-            translation = tr.translation;
+            if (tr.source === 'fallback-unavailable') {
+              translation = word;
+              fallbackNote = 'Not in offline dictionary — Chrome Built-in AI Translator is unavailable on this browser.';
+            } else {
+              translation = tr.translation;
+            }
           }
           const payload = {
             kind: 'decode',
@@ -671,10 +677,10 @@
             originalWord: translation,
             translation,
             partOfSpeech: (dictMatch && dictMatch.partOfSpeech) || '',
-            isColloquial: Boolean(dictMatch && dictMatch.isColloquial),
+            isColloquial: Boolean((dictMatch && dictMatch.isColloquial) || fallbackNote),
             literalMeaning: (dictMatch && dictMatch.literalMeaning) || '',
             idiomaticMeaning: (dictMatch && dictMatch.idiomaticMeaning) || '',
-            regionalNote: (dictMatch && dictMatch.regionalNote) || '',
+            regionalNote: (dictMatch && dictMatch.regionalNote) || fallbackNote,
             regionalEquivalent: (dictMatch && dictMatch.regionalEquivalent) || word,
             contextSentence,
             tier2Loaded: false,
@@ -789,13 +795,23 @@
   }
 
   function samplePageText() {
-    const nodes = collectTextNodes(document.body);
+    const preferredRoot =
+      document.querySelector('#mw-content-text, main, article, [role="main"]') || document.body;
+    const nodes = collectTextNodes(preferredRoot);
     let sample = '';
     for (const node of nodes) {
       const txt = node.nodeValue.trim();
       if (txt.length < 3) continue;
       sample += ' ' + txt;
       if (sample.length >= 1600) break;
+    }
+    if (sample.length < 120 && preferredRoot !== document.body) {
+      for (const node of collectTextNodes(document.body)) {
+        const txt = node.nodeValue.trim();
+        if (txt.length < 3) continue;
+        sample += ' ' + txt;
+        if (sample.length >= 1600) break;
+      }
     }
     return sample.trim();
   }
@@ -860,6 +876,9 @@
     }
 
     // 2. Wrap individual Spanish words (skipping stop words & known words)
+    // When Chrome's on-device Translator is unavailable (Safari/Brave), only underline words
+    // we can genuinely translate from the offline dictionary so hovers are always meaningful.
+    const hasLiveTranslator = 'Translator' in global;
     const tokenRegex = /([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{3,})/g;
     let lastIndex = 0;
     let match;
@@ -870,6 +889,9 @@
       const word = match[0];
       const norm = global.SubtextStorage.normalizeWord(word);
       if (SPANISH_STOP_WORDS.has(norm) || runtime.knownWords.has(norm)) {
+        continue;
+      }
+      if (!hasLiveTranslator && !global.SubtextDictionary.lookupSpanish(word, runtime.settings.region)) {
         continue;
       }
 
@@ -934,6 +956,13 @@
     return map;
   }
 
+  function pluralizeSpanish(word) {
+    if (!word || word.includes(' ')) return word;
+    if (/[aeiouáéíóú]$/i.test(word)) return word + 's';
+    if (/z$/i.test(word)) return word.slice(0, -1) + 'ces';
+    return word + 'es';
+  }
+
   function processReverseNode(textNode, pool, densityPercent, forceSwap) {
     const text = textNode.nodeValue;
     if (!text || text.trim().length < 3) return;
@@ -947,11 +976,24 @@
     while ((match = tokenRegex.exec(text)) !== null) {
       const word = match[0];
       const norm = word.toLowerCase();
-      const candidate = pool.get(norm);
+      let candidate = pool.get(norm);
+      let isPlural = false;
+      if (!candidate && norm.length > 4 && norm.endsWith('s') && !norm.endsWith('ss')) {
+        const singular = pool.get(norm.slice(0, -1));
+        if (singular && singular.pos === 'n.') {
+          candidate = singular;
+          isPlural = true;
+        }
+      }
       if (!candidate) continue;
 
-      // Respect density slider (2%-15%), with higher odds for saved learning words or sandbox demo
-      const threshold = forceSwap ? 100 : candidate.priority ? Math.min(40, densityPercent * 3) : densityPercent * 4;
+      // Calibrated density: ~10% of prose words match our dictionary, so swapping (density * 10)%
+      // of dictionary matches yields ~density% of total visible words on the page (2% -> ~20%, 5% -> ~50%, 10%+ -> 100%).
+      const threshold = forceSwap
+        ? 100
+        : candidate.priority
+          ? Math.min(100, densityPercent * 12)
+          : Math.min(100, densityPercent * 10);
       const bucket = stableHash(`${norm}:${match.index}:${text.length}`);
       if (bucket >= threshold) continue;
 
@@ -959,13 +1001,14 @@
         frag.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
       }
 
+      const targetEs = isPlural ? pluralizeSpanish(candidate.es) : candidate.es;
       const span = document.createElement('span');
       span.className = 'subtext-word';
       span.dataset.subtextKind = 'reverse';
       span.dataset.subtextWord = candidate.es;
       span.dataset.subtextOriginal = word;
       span.dataset.subtextPos = candidate.pos || '';
-      span.textContent = matchCase(word, candidate.es);
+      span.textContent = matchCase(word, targetEs);
       attachWordListeners(span);
       frag.appendChild(span);
 
