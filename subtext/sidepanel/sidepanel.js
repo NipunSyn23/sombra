@@ -98,7 +98,7 @@
     emptyStateEl.classList.add('is-hidden');
     vocabListEl.innerHTML = items
       .map((item) => {
-        const regionLabel = SombraDictionary.getRegionLabel(item.region || 'neutral');
+        const regionLabel = SubtextDictionary.getRegionLabel(item.region || 'neutral');
         const notesParts = [];
         if (item.literalMeaning) {
           notesParts.push(`Literally: <em>&ldquo;${escapeHtml(item.literalMeaning)}&rdquo;</em>`);
@@ -143,7 +143,7 @@
   }
 
   async function loadVocab() {
-    allVocab = await SombraStorage.getVocab();
+    allVocab = await SubtextStorage.getVocab();
     render();
   }
 
@@ -151,7 +151,7 @@
     const btn = event.target.closest('[data-delete-id]');
     if (!btn) return;
     const id = btn.getAttribute('data-delete-id');
-    allVocab = await SombraStorage.deleteVocabItem(id);
+    allVocab = await SubtextStorage.deleteVocabItem(id);
     render();
   });
 
@@ -160,21 +160,21 @@
   exportCsvBtn.addEventListener('click', () => {
     const items = getFilteredVocab();
     if (items.length === 0) return;
-    const csv = SombraStorage.exportCsv(items);
+    const csv = SubtextStorage.exportCsv(items);
     const stamp = new Date().toISOString().slice(0, 10);
-    triggerDownload(`sombra-vocab-${stamp}.csv`, csv, 'text/csv;charset=utf-8');
+    triggerDownload(`subtext-vocab-${stamp}.csv`, csv, 'text/csv;charset=utf-8');
   });
 
   exportAnkiBtn.addEventListener('click', () => {
     const items = getFilteredVocab();
     if (items.length === 0) return;
-    const tsv = SombraStorage.exportAnkiTsv(items);
+    const tsv = SubtextStorage.exportAnkiTsv(items);
     const stamp = new Date().toISOString().slice(0, 10);
-    triggerDownload(`sombra-anki-${stamp}.tsv`, tsv, 'text/tab-separated-values;charset=utf-8');
+    triggerDownload(`subtext-anki-${stamp}.tsv`, tsv, 'text/tab-separated-values;charset=utf-8');
   });
 
   openSandboxBtn.addEventListener('click', () => {
-    chrome.runtime.sendMessage({ type: 'SOMBRA_OPEN_WELCOME' });
+    chrome.runtime.sendMessage({ type: 'SUBTEXT_OPEN_WELCOME' });
   });
 
   if (chrome.storage && chrome.storage.onChanged) {

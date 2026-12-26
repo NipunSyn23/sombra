@@ -31,16 +31,16 @@ function installMockChromeStorage() {
   return store;
 }
 
-const SombraStorage = require('../sombra/lib/storage.js');
+const SubtextStorage = require('../subtext/lib/storage.js');
 
-describe('SombraStorage', () => {
+describe('SubtextStorage', () => {
   beforeEach(() => {
     installMockChromeStorage();
   });
 
   it('initializes default settings and sanitizes invalid values', async () => {
-    await SombraStorage.initializeDefaults();
-    const settings = await SombraStorage.getSettings();
+    await SubtextStorage.initializeDefaults();
+    const settings = await SubtextStorage.getSettings();
     assert.deepEqual(settings, {
       enabled: true,
       mode: 'both',
@@ -49,7 +49,7 @@ describe('SombraStorage', () => {
       density: 5,
     });
 
-    const updated = await SombraStorage.saveSettings({
+    const updated = await SubtextStorage.saveSettings({
       region: 'mexico',
       density: 99,
       cefrLevel: 'INVALID',
@@ -60,7 +60,7 @@ describe('SombraStorage', () => {
   });
 
   it('saves, deduplicates, and deletes vocab items', async () => {
-    const saved1 = await SombraStorage.saveVocabItem({
+    const saved1 = await SubtextStorage.saveVocabItem({
       word: 'dar en el clavo',
       translation: 'hit the nail on the head',
       partOfSpeech: 'idiom',
@@ -74,31 +74,31 @@ describe('SombraStorage', () => {
     assert.equal(saved1.word, 'dar en el clavo');
 
     // Deduplicate same word case-insensitively
-    await SombraStorage.saveVocabItem({
+    await SubtextStorage.saveVocabItem({
       word: 'Dar en el clavo',
       translation: 'hit the nail on the head',
       region: 'mexico',
     });
-    const list = await SombraStorage.getVocab();
+    const list = await SubtextStorage.getVocab();
     assert.equal(list.length, 1);
     assert.equal(list[0].region, 'mexico');
 
-    const remaining = await SombraStorage.deleteVocabItem(list[0].id);
+    const remaining = await SubtextStorage.deleteVocabItem(list[0].id);
     assert.equal(remaining.length, 0);
   });
 
   it('tracks known words and paused domains', async () => {
-    const known = await SombraStorage.markWordKnown('Coche', ['car']);
+    const known = await SubtextStorage.markWordKnown('Coche', ['car']);
     assert.ok(known.includes('coche'));
     assert.ok(known.includes('car'));
 
-    const p1 = await SombraStorage.toggleDomainPause('https://www.bank.example.com/login');
+    const p1 = await SubtextStorage.toggleDomainPause('https://www.bank.example.com/login');
     assert.equal(p1.paused, true);
-    assert.equal(await SombraStorage.isDomainPaused('www.bank.example.com'), true);
+    assert.equal(await SubtextStorage.isDomainPaused('www.bank.example.com'), true);
 
-    const p2 = await SombraStorage.toggleDomainPause('bank.example.com');
+    const p2 = await SubtextStorage.toggleDomainPause('bank.example.com');
     assert.equal(p2.paused, false);
-    assert.equal(await SombraStorage.isDomainPaused('bank.example.com'), false);
+    assert.equal(await SubtextStorage.isDomainPaused('bank.example.com'), false);
   });
 
   it('exports valid RFC-4180 CSV and Anki TSV', () => {
@@ -118,11 +118,11 @@ describe('SombraStorage', () => {
       },
     ];
 
-    const csv = SombraStorage.exportCsv(items);
+    const csv = SubtextStorage.exportCsv(items);
     assert.ok(csv.startsWith('Word,Translation,Part of Speech,Region,'));
     assert.ok(csv.includes('""lograste dar en el clavo""'));
 
-    const tsv = SombraStorage.exportAnkiTsv(items);
+    const tsv = SubtextStorage.exportAnkiTsv(items);
     const lines = tsv.split('\n');
     assert.equal(lines.length, 2);
     assert.equal(lines[0], 'Front\tBack\tContext Sentence\tRegion/Notes\tSource URL');

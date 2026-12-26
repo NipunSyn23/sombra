@@ -6,7 +6,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..');
-const EXT_DIR = path.join(ROOT, 'sombra');
+const EXT_DIR = path.join(ROOT, 'subtext');
 
 let errors = [];
 
@@ -79,7 +79,7 @@ if (fs.existsSync(manifestPath)) {
     for (const rel of referencedPaths) {
       const target = path.join(EXT_DIR, rel);
       if (!fs.existsSync(target)) {
-        errors.push(`manifest.json references missing file: sombra/${rel}`);
+        errors.push(`manifest.json references missing file: subtext/${rel}`);
       }
     }
   } catch (err) {

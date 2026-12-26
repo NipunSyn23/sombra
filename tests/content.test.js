@@ -2,9 +2,9 @@
 
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
-const helpers = require('../sombra/content/content.js');
+const helpers = require('../subtext/content/content.js');
 
-describe('SombraContentHelpers', () => {
+describe('SubtextContentHelpers', () => {
   it('preserves capitalization when swapping words', () => {
     assert.equal(helpers.matchCase('car', 'coche'), 'coche');
     assert.equal(helpers.matchCase('Car', 'coche'), 'Coche');

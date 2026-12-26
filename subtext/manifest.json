@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Sombra — Passive Spanish Immersion",
+  "name": "Subtext — Passive Spanish Immersion",
   "version": "1.0.0",
   "description": "Whisper-quiet, local-first Spanish immersion overlay powered by Chrome's built-in on-device AI.",
   "permissions": [
@@ -18,7 +18,7 @@
     "128": "icons/icon128.png"
   },
   "action": {
-    "default_title": "Sombra — Passive Spanish Immersion",
+    "default_title": "Subtext — Passive Spanish Immersion",
     "default_popup": "popup/popup.html",
     "default_icon": {
       "16": "icons/icon16.png",

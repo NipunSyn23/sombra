@@ -10,7 +10,7 @@
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
 }
 
-.sombra-tooltip {
+.subtext-tooltip {
   --bg: rgba(255, 255, 255, 0.97);
   --bg-subtle: #f4f6f7;
   --border: rgba(15, 23, 42, 0.12);
@@ -47,7 +47,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  .sombra-tooltip {
+  .subtext-tooltip {
     --bg: rgba(22, 27, 34, 0.97);
     --bg-subtle: #1f2733;
     --border: rgba(248, 250, 252, 0.14);
@@ -62,23 +62,23 @@
   }
 }
 
-.sombra-tooltip.is-visible {
+.subtext-tooltip.is-visible {
   opacity: 1;
   transform: translateY(0) scale(1);
 }
 
-.sombra-tooltip.is-hidden {
+.subtext-tooltip.is-hidden {
   display: none;
 }
 
-.sombra-header {
+.subtext-header {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
 }
 
-.sombra-primary {
+.subtext-primary {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
@@ -86,20 +86,20 @@
   min-width: 0;
 }
 
-.sombra-translation {
+.subtext-translation {
   font-size: 14px;
   font-weight: 600;
   color: var(--text);
   word-break: break-word;
 }
 
-.sombra-pos {
+.subtext-pos {
   font-size: 11px;
   font-style: italic;
   color: var(--text-muted);
 }
 
-.sombra-saved-flash {
+.subtext-saved-flash {
   display: inline-flex;
   align-items: center;
   gap: 3px;
@@ -113,12 +113,12 @@
   flex-shrink: 0;
 }
 
-.sombra-saved-flash.is-active {
+.subtext-saved-flash.is-active {
   opacity: 1;
   transform: scale(1);
 }
 
-.sombra-colloquial-row {
+.subtext-colloquial-row {
   display: flex;
   align-items: flex-start;
   gap: 6px;
@@ -127,7 +127,7 @@
   color: var(--text-muted);
 }
 
-.sombra-badge {
+.subtext-badge {
   display: inline-block;
   padding: 1px 6px;
   border-radius: 999px;
@@ -141,12 +141,12 @@
   flex-shrink: 0;
 }
 
-.sombra-colloquial-text {
+.subtext-colloquial-text {
   line-height: 1.38;
   min-width: 0;
 }
 
-.sombra-tier2 {
+.subtext-tier2 {
   margin-top: 9px;
   padding-top: 9px;
   border-top: 1px solid var(--border);
@@ -155,33 +155,33 @@
   gap: 8px;
 }
 
-.sombra-tier2.is-hidden {
+.subtext-tier2.is-hidden {
   display: none;
 }
 
-.sombra-loading {
+.subtext-loading {
   font-size: 12px;
   color: var(--text-muted);
   font-style: italic;
 }
 
-.sombra-breakdown {
+.subtext-breakdown {
   display: flex;
   flex-direction: column;
   gap: 3px;
   font-size: 12px;
 }
 
-.sombra-literal {
+.subtext-literal {
   color: var(--text-muted);
   font-style: italic;
 }
 
-.sombra-idiomatic {
+.subtext-idiomatic {
   color: var(--text);
 }
 
-.sombra-regional-box {
+.subtext-regional-box {
   background: var(--bg-subtle);
   border-radius: 7px;
   padding: 7px 8px;
@@ -190,7 +190,7 @@
   gap: 6px;
 }
 
-.sombra-regional-header {
+.subtext-regional-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -198,7 +198,7 @@
   flex-wrap: wrap;
 }
 
-.sombra-regional-title {
+.subtext-regional-title {
   font-size: 11px;
   font-weight: 600;
   color: var(--text-muted);
@@ -206,12 +206,12 @@
   letter-spacing: 0.04em;
 }
 
-.sombra-region-chips {
+.subtext-region-chips {
   display: flex;
   gap: 4px;
 }
 
-.sombra-chip {
+.subtext-chip {
   appearance: none;
   border: 1px solid var(--border);
   background: transparent;
@@ -224,30 +224,30 @@
   transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
 }
 
-.sombra-chip:hover {
+.subtext-chip:hover {
   color: var(--text);
   border-color: var(--accent-border);
 }
 
-.sombra-chip.is-active {
+.subtext-chip.is-active {
   background: var(--accent-soft);
   color: var(--accent);
   border-color: var(--accent-border);
 }
 
-.sombra-regional-equiv {
+.subtext-regional-equiv {
   font-size: 12.5px;
   font-weight: 600;
   color: var(--text);
 }
 
-.sombra-regional-note {
+.subtext-regional-note {
   font-size: 12px;
   color: var(--text-muted);
   line-height: 1.4;
 }
 
-.sombra-context {
+.subtext-context {
   font-size: 12px;
   color: var(--text-muted);
   line-height: 1.45;
@@ -258,12 +258,12 @@
   word-break: break-word;
 }
 
-.sombra-context strong {
+.subtext-context strong {
   color: var(--text);
   font-weight: 600;
 }
 
-.sombra-footer {
+.subtext-footer {
   margin-top: 8px;
   padding-top: 7px;
   border-top: 1px solid var(--border);
@@ -275,7 +275,7 @@
   color: var(--text-muted);
 }
 
-.sombra-action-btn {
+.subtext-action-btn {
   appearance: none;
   border: none;
   background: transparent;
@@ -290,11 +290,11 @@
   transition: color 120ms ease;
 }
 
-.sombra-action-btn:hover {
+.subtext-action-btn:hover {
   color: var(--accent);
 }
 
-.sombra-kbd {
+.subtext-kbd {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -309,7 +309,7 @@
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-.sombra-dot {
+.subtext-dot {
   color: var(--border);
   user-select: none;
 }

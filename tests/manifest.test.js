@@ -5,9 +5,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const EXT_DIR = path.resolve(__dirname, '../sombra');
+const EXT_DIR = path.resolve(__dirname, '../subtext');
 
-describe('Sombra Manifest & File Structure', () => {
+describe('Subtext Manifest & File Structure', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(EXT_DIR, 'manifest.json'), 'utf8'));
 
   it('uses Manifest V3 with all required permissions and surfaces', () => {
@@ -44,7 +44,7 @@ describe('Sombra Manifest & File Structure', () => {
       'icons/icon128.png',
     ];
     for (const rel of required) {
-      assert.ok(fs.existsSync(path.join(EXT_DIR, rel)), `Missing required file: sombra/${rel}`);
+      assert.ok(fs.existsSync(path.join(EXT_DIR, rel)), `Missing required file: subtext/${rel}`);
     }
   });
 

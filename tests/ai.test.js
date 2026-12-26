@@ -4,43 +4,43 @@ const { describe, it, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 
 // Ensure dictionary is attached for AI fallback tests
-require('../sombra/lib/dictionary.js');
-const SombraAI = require('../sombra/lib/ai.js');
+require('../subtext/lib/dictionary.js');
+const SubtextAI = require('../subtext/lib/ai.js');
 
-describe('SombraAI', () => {
+describe('SubtextAI', () => {
   beforeEach(() => {
-    SombraAI.resetSessions();
+    SubtextAI.resetSessions();
     delete global.LanguageDetector;
     delete global.Translator;
     delete global.LanguageModel;
   });
 
   afterEach(() => {
-    SombraAI.resetSessions();
+    SubtextAI.resetSessions();
     delete global.LanguageDetector;
     delete global.Translator;
     delete global.LanguageModel;
   });
 
   it('falls back gracefully when Chrome built-in AI APIs are absent', async () => {
-    const caps = await SombraAI.getCapabilities();
+    const caps = await SubtextAI.getCapabilities();
     assert.equal(caps.languageDetector.supported, false);
     assert.equal(caps.translatorEsEn.supported, false);
     assert.equal(caps.languageModel.supported, false);
 
-    const esDetect = await SombraAI.detectLanguage(
+    const esDetect = await SubtextAI.detectLanguage(
       'Esta mañana el presidente explicó que la reforma también incluye más inversión para la ciudad.'
     );
     assert.equal(esDetect.language, 'es');
     assert.ok(esDetect.confidence >= 0.6);
 
-    const enDetect = await SombraAI.detectLanguage(
+    const enDetect = await SubtextAI.detectLanguage(
       'This morning the committee announced that the new policy will improve traffic across the city.'
     );
     assert.equal(enDetect.language, 'en');
     assert.ok(enDetect.confidence >= 0.6);
 
-    const analysis = await SombraAI.analyzePhrase(
+    const analysis = await SubtextAI.analyzePhrase(
       'dar en el clavo',
       'Con esa idea lograste dar en el clavo.',
       'mexico'
@@ -78,11 +78,11 @@ describe('SombraAI', () => {
       },
     };
 
-    const det = await SombraAI.detectLanguage('Hola mundo');
+    const det = await SubtextAI.detectLanguage('Hola mundo');
     assert.equal(det.language, 'es');
     assert.equal(det.source, 'chrome-ai');
 
-    const res = await SombraAI.analyzePhrase('dar en el clavo', 'Lograste dar en el clavo.', 'mexico');
+    const res = await SubtextAI.analyzePhrase('dar en el clavo', 'Lograste dar en el clavo.', 'mexico');
     assert.equal(res.source, 'chrome-ai');
     assert.equal(res.translation, 'hit the nail on the head');
     assert.equal(res.regionalEquivalent, 'darle al clavo');
