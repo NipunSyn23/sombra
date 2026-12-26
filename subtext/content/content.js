@@ -819,7 +819,7 @@
   function buildSpanishIdiomList() {
     const idioms = [];
     for (const entry of global.SubtextDictionary.ENTRIES) {
-      if (entry.pos !== 'idiom') continue;
+      if (entry.pos !== 'idiom' && entry.pos !== 'phrase') continue;
       const phrases = new Set([entry.es]);
       if (entry.variants) {
         for (const v of Object.values(entry.variants)) {
@@ -923,37 +923,63 @@
   function buildReversePool() {
     const levelEntries = global.SubtextDictionary.getEntriesUpToLevel(runtime.settings.cefrLevel);
     const region = runtime.settings.region || 'neutral';
-    const map = new Map();
+    const words = new Map();
+    const phrases = [];
 
     for (const entry of levelEntries) {
-      if (entry.en.includes(' ')) continue; // Single-word clean swaps preserve sentence flow
       const enNorm = global.SubtextStorage.normalizeWord(entry.en);
       const esWord = global.SubtextDictionary.getSpanishForRegion(entry, region);
       const esNorm = global.SubtextStorage.normalizeWord(esWord);
       if (runtime.knownWords.has(enNorm) || runtime.knownWords.has(esNorm)) continue;
-      map.set(enNorm, {
+
+      const record = {
         en: entry.en,
         es: esWord,
         pos: entry.pos,
         priority: false,
-      });
+      };
+      if (entry.en.includes(' ')) {
+        phrases.push(record);
+      } else {
+        words.set(enNorm, record);
+      }
     }
 
-    // Include previously saved learning words that aren't marked known
+    // Include previously saved learning words/phrases that aren't marked known
     for (const item of runtime.savedVocab) {
       const enNorm = global.SubtextStorage.normalizeWord(item.translation);
       const esNorm = global.SubtextStorage.normalizeWord(item.word);
-      if (!enNorm || enNorm.includes(' ') || !esNorm) continue;
+      if (!enNorm || !esNorm) continue;
       if (runtime.knownWords.has(enNorm) || runtime.knownWords.has(esNorm)) continue;
-      map.set(enNorm, {
+      const record = {
         en: item.translation,
         es: item.word,
         pos: item.partOfSpeech || '',
         priority: true,
-      });
+      };
+      if (enNorm.includes(' ')) {
+        phrases.push(record);
+      } else {
+        words.set(enNorm, record);
+      }
     }
 
-    return map;
+    // Longest phrases first so "all over the world" matches before shorter sub-phrases
+    phrases.sort((a, b) => b.en.length - a.en.length);
+    const phraseRegex =
+      phrases.length > 0
+        ? new RegExp(
+            '\\b(' +
+              phrases
+                .map((p) => p.en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+                .join('|') +
+              ')\\b',
+            'gi'
+          )
+        : null;
+    const phraseMap = new Map(phrases.map((p) => [p.en.toLowerCase(), p]));
+
+    return { words, phraseMap, phraseRegex };
   }
 
   function pluralizeSpanish(word) {
@@ -963,23 +989,46 @@
     return word + 'es';
   }
 
-  function processReverseNode(textNode, pool, densityPercent, forceSwap) {
-    const text = textNode.nodeValue;
-    if (!text || text.trim().length < 3) return;
+  function createReverseSpan(originalText, spanishText, canonicalEs, pos) {
+    const span = document.createElement('span');
+    span.className = 'subtext-word';
+    span.dataset.subtextKind = 'reverse';
+    span.dataset.subtextWord = canonicalEs;
+    span.dataset.subtextOriginal = originalText;
+    span.dataset.subtextPos = pos || '';
+    span.textContent = matchCase(originalText, spanishText);
+    attachWordListeners(span);
+    return span;
+  }
 
+  function appendSingleWordSwaps(frag, segment, pool, densityPercent, forceSwap) {
     const tokenRegex = /\b([A-Za-z]{3,})\b/g;
     let lastIndex = 0;
     let match;
     let changed = false;
-    const frag = document.createDocumentFragment();
 
-    while ((match = tokenRegex.exec(text)) !== null) {
+    while ((match = tokenRegex.exec(segment)) !== null) {
       const word = match[0];
       const norm = word.toLowerCase();
-      let candidate = pool.get(norm);
+      let candidate = pool.words.get(norm);
       let isPlural = false;
+
+      if (!candidate && norm.length > 4 && norm.endsWith('ies')) {
+        const singular = pool.words.get(norm.slice(0, -3) + 'y');
+        if (singular && singular.pos === 'n.') {
+          candidate = singular;
+          isPlural = true;
+        }
+      }
+      if (!candidate && norm.length > 4 && norm.endsWith('es')) {
+        const singular = pool.words.get(norm.slice(0, -2));
+        if (singular && singular.pos === 'n.') {
+          candidate = singular;
+          isPlural = true;
+        }
+      }
       if (!candidate && norm.length > 4 && norm.endsWith('s') && !norm.endsWith('ss')) {
-        const singular = pool.get(norm.slice(0, -1));
+        const singular = pool.words.get(norm.slice(0, -1));
         if (singular && singular.pos === 'n.') {
           candidate = singular;
           isPlural = true;
@@ -987,39 +1036,77 @@
       }
       if (!candidate) continue;
 
-      // Calibrated density: ~10% of prose words match our dictionary, so swapping (density * 10)%
-      // of dictionary matches yields ~density% of total visible words on the page (2% -> ~20%, 5% -> ~50%, 10%+ -> 100%).
+      // Dense, responsive scaling: 2% -> 20%, 12% default -> 84%, 15%+ -> 100% of dictionary hits
       const threshold = forceSwap
         ? 100
         : candidate.priority
-          ? Math.min(100, densityPercent * 12)
-          : Math.min(100, densityPercent * 10);
-      const bucket = stableHash(`${norm}:${match.index}:${text.length}`);
+          ? 100
+          : Math.min(100, Math.round(densityPercent * 7));
+      const bucket = stableHash(`${norm}:${match.index}:${segment.length}`);
       if (bucket >= threshold) continue;
 
       if (match.index > lastIndex) {
-        frag.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+        frag.appendChild(document.createTextNode(segment.slice(lastIndex, match.index)));
       }
 
       const targetEs = isPlural ? pluralizeSpanish(candidate.es) : candidate.es;
-      const span = document.createElement('span');
-      span.className = 'subtext-word';
-      span.dataset.subtextKind = 'reverse';
-      span.dataset.subtextWord = candidate.es;
-      span.dataset.subtextOriginal = word;
-      span.dataset.subtextPos = candidate.pos || '';
-      span.textContent = matchCase(word, targetEs);
-      attachWordListeners(span);
-      frag.appendChild(span);
+      frag.appendChild(createReverseSpan(word, targetEs, candidate.es, candidate.pos));
 
       lastIndex = match.index + word.length;
       changed = true;
     }
 
-    if (changed) {
-      if (lastIndex < text.length) {
-        frag.appendChild(document.createTextNode(text.slice(lastIndex)));
+    if (lastIndex < segment.length) {
+      frag.appendChild(document.createTextNode(segment.slice(lastIndex)));
+    }
+    return changed;
+  }
+
+  function processReverseNode(textNode, pool, densityPercent, forceSwap) {
+    const text = textNode.nodeValue;
+    if (!text || text.trim().length < 3) return;
+
+    const frag = document.createDocumentFragment();
+    let changed = false;
+
+    // 1. Match multi-word English phrases first (high value for immersion)
+    if (pool.phraseRegex) {
+      pool.phraseRegex.lastIndex = 0;
+      let lastIndex = 0;
+      let match;
+      const phraseThreshold = forceSwap ? 100 : Math.min(100, Math.round(densityPercent * 10));
+
+      while ((match = pool.phraseRegex.exec(text)) !== null) {
+        const matchedPhrase = match[0];
+        const candidate = pool.phraseMap.get(matchedPhrase.toLowerCase());
+        if (!candidate) continue;
+
+        const bucket = stableHash(`${matchedPhrase.toLowerCase()}:${match.index}:${text.length}`);
+        if (bucket >= phraseThreshold) continue;
+
+        if (match.index > lastIndex) {
+          const before = text.slice(lastIndex, match.index);
+          if (appendSingleWordSwaps(frag, before, pool, densityPercent, forceSwap)) {
+            changed = true;
+          }
+        }
+
+        frag.appendChild(createReverseSpan(matchedPhrase, candidate.es, candidate.es, candidate.pos));
+        lastIndex = match.index + matchedPhrase.length;
+        changed = true;
       }
+
+      if (lastIndex < text.length) {
+        const tail = text.slice(lastIndex);
+        if (appendSingleWordSwaps(frag, tail, pool, densityPercent, forceSwap)) {
+          changed = true;
+        }
+      }
+    } else {
+      changed = appendSingleWordSwaps(frag, text, pool, densityPercent, forceSwap);
+    }
+
+    if (changed) {
       textNode.parentNode.replaceChild(frag, textNode);
     }
   }
@@ -1082,7 +1169,7 @@
         }
       } else if (runtime.activeMode === 'reverse') {
         const pool = buildReversePool();
-        if (pool.size === 0) return;
+        if (pool.words.size === 0 && pool.phraseMap.size === 0) return;
         const nodes = collectTextNodes(root);
         for (const node of nodes) {
           processReverseNode(node, pool, runtime.settings.density, false);

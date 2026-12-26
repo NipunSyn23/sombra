@@ -14,7 +14,7 @@
     mode: 'both', // 'decode' | 'reverse' | 'both'
     region: 'neutral', // 'neutral' | 'spain' | 'mexico' | 'argentina'
     cefrLevel: 'B1', // 'A2' | 'B1' | 'B2' | 'C1'
-    density: 5, // 2..15 percentage
+    density: 12, // 2..40 percentage
   });
 
   function getStorageArea() {
@@ -79,7 +79,7 @@
 
     const numDensity = Number(merged.density);
     merged.density = Number.isFinite(numDensity)
-      ? Math.min(15, Math.max(2, Math.round(numDensity)))
+      ? Math.min(40, Math.max(2, Math.round(numDensity)))
       : DEFAULT_SETTINGS.density;
 
     return merged;
