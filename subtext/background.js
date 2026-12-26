@@ -4,16 +4,16 @@ importScripts('lib/storage.js');
 
 chrome.runtime.onInstalled.addListener(async (details) => {
   try {
-    await SombraStorage.initializeDefaults();
+    await SubtextStorage.initializeDefaults();
   } catch (err) {
-    console.error('[Sombra] Failed to initialize default storage:', err);
+    console.error('[Subtext] Failed to initialize default storage:', err);
   }
 
   if (chrome.sidePanel && typeof chrome.sidePanel.setPanelBehavior === 'function') {
     try {
       await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: false });
     } catch (err) {
-      console.warn('[Sombra] Side panel behavior setup skipped:', err);
+      console.warn('[Subtext] Side panel behavior setup skipped:', err);
     }
   }
 
@@ -23,7 +23,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
         url: chrome.runtime.getURL('welcome/welcome.html'),
       });
     } catch (err) {
-      console.error('[Sombra] Failed to open onboarding page:', err);
+      console.error('[Subtext] Failed to open onboarding page:', err);
     }
   }
 });
@@ -33,7 +33,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return false;
   }
 
-  if (message.type === 'SOMBRA_OPEN_SIDEPANEL') {
+  if (message.type === 'SUBTEXT_OPEN_SIDEPANEL') {
     (async () => {
       try {
         let windowId = message.windowId;
@@ -57,7 +57,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
-  if (message.type === 'SOMBRA_OPEN_WELCOME') {
+  if (message.type === 'SUBTEXT_OPEN_WELCOME') {
     (async () => {
       try {
         await chrome.tabs.create({ url: chrome.runtime.getURL('welcome/welcome.html') });
@@ -69,12 +69,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
-  if (message.type === 'SOMBRA_BROADCAST_STATE') {
+  if (message.type === 'SUBTEXT_BROADCAST_STATE') {
     (async () => {
       try {
         const tabs = await chrome.tabs.query({});
         const payload = {
-          type: 'SOMBRA_STATE_UPDATED',
+          type: 'SUBTEXT_STATE_UPDATED',
           settings: message.settings,
           pausedDomains: message.pausedDomains,
           knownWords: message.knownWords,

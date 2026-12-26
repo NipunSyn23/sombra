@@ -29,7 +29,7 @@
   async function broadcastState(payload) {
     try {
       await chrome.runtime.sendMessage(
-        Object.assign({ type: 'SOMBRA_BROADCAST_STATE' }, payload)
+        Object.assign({ type: 'SUBTEXT_BROADCAST_STATE' }, payload)
       );
     } catch (_) {
       // Tabs also react via chrome.storage.onChanged
@@ -37,15 +37,15 @@
   }
 
   async function saveAndBroadcast(partial) {
-    const updated = await SombraStorage.saveSettings(partial);
+    const updated = await SubtextStorage.saveSettings(partial);
     updateDisabledState(updated.enabled);
     await broadcastState({ settings: updated });
   }
 
   async function init() {
     const [settings, pausedDomains, tabs] = await Promise.all([
-      SombraStorage.getSettings(),
-      SombraStorage.getPausedDomains(),
+      SubtextStorage.getSettings(),
+      SubtextStorage.getPausedDomains(),
       chrome.tabs.query({ active: true, currentWindow: true }),
     ]);
 
@@ -55,7 +55,7 @@
       try {
         const parsedUrl = new URL(activeTab.url || '');
         if (parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:') {
-          activeDomain = SombraStorage.normalizeDomain(parsedUrl.hostname);
+          activeDomain = SubtextStorage.normalizeDomain(parsedUrl.hostname);
         }
       } catch (_) {
         activeDomain = '';
@@ -87,7 +87,7 @@
 
   pauseDomainToggle.addEventListener('change', async () => {
     if (!activeDomain) return;
-    const result = await SombraStorage.toggleDomainPause(activeDomain);
+    const result = await SubtextStorage.toggleDomainPause(activeDomain);
     pauseDomainToggle.checked = result.paused;
     await broadcastState({ pausedDomains: result.domains });
   });
@@ -122,13 +122,13 @@
         await chrome.sidePanel.open({ windowId: activeWindowId });
       } else {
         await chrome.runtime.sendMessage({
-          type: 'SOMBRA_OPEN_SIDEPANEL',
+          type: 'SUBTEXT_OPEN_SIDEPANEL',
           windowId: activeWindowId,
         });
       }
       window.close();
     } catch (err) {
-      console.error('[Sombra] Could not open side panel:', err);
+      console.error('[Subtext] Could not open side panel:', err);
     }
   });
 

@@ -24,16 +24,16 @@
   }
 
   async function init() {
-    await SombraStorage.initializeDefaults();
-    await SombraStorage.setOnboardingComplete(true);
+    await SubtextStorage.initializeDefaults();
+    await SubtextStorage.setOnboardingComplete(true);
 
-    const settings = await SombraStorage.getSettings();
+    const settings = await SubtextStorage.getSettings();
     setPressed(regionBtns, 'data-region', settings.region);
     setPressed(levelBtns, 'data-level', settings.cefrLevel);
 
     // Report on-device Chrome AI capability cleanly without blocking
     try {
-      const caps = await SombraAI.getCapabilities();
+      const caps = await SubtextAI.getCapabilities();
       const parts = [
         `Detector: ${caps.languageDetector.supported ? caps.languageDetector.availability : 'fallback'}`,
         `Translator: ${caps.translatorEsEn.supported ? caps.translatorEsEn.availability : 'fallback'}`,
@@ -49,8 +49,8 @@
     btn.addEventListener('click', async () => {
       const region = btn.getAttribute('data-region');
       setPressed(regionBtns, 'data-region', region);
-      const updated = await SombraStorage.saveSettings({ region });
-      chrome.runtime.sendMessage({ type: 'SOMBRA_BROADCAST_STATE', settings: updated }).catch(() => {});
+      const updated = await SubtextStorage.saveSettings({ region });
+      chrome.runtime.sendMessage({ type: 'SUBTEXT_BROADCAST_STATE', settings: updated }).catch(() => {});
     });
   }
 
@@ -58,13 +58,13 @@
     btn.addEventListener('click', async () => {
       const cefrLevel = btn.getAttribute('data-level');
       setPressed(levelBtns, 'data-level', cefrLevel);
-      const updated = await SombraStorage.saveSettings({ cefrLevel });
-      chrome.runtime.sendMessage({ type: 'SOMBRA_BROADCAST_STATE', settings: updated }).catch(() => {});
+      const updated = await SubtextStorage.saveSettings({ cefrLevel });
+      chrome.runtime.sendMessage({ type: 'SUBTEXT_BROADCAST_STATE', settings: updated }).catch(() => {});
     });
   }
 
-  document.addEventListener('sombra:word-saved', () => markDone(checkSave));
-  document.addEventListener('sombra:word-known', () => markDone(checkKnown));
+  document.addEventListener('subtext:word-saved', () => markDone(checkSave));
+  document.addEventListener('subtext:word-known', () => markDone(checkKnown));
   document.addEventListener('keydown', (e) => {
     if ((e.key || '').toLowerCase() === 'e') {
       markDone(checkExpand);
@@ -73,7 +73,7 @@
 
   resetSandboxBtn.addEventListener('click', async () => {
     // Clear sandbox words from knownWords if the user marked them known during testing
-    const currentKnown = await SombraStorage.getKnownWords();
+    const currentKnown = await SubtextStorage.getKnownWords();
     const sandboxWords = new Set(['dar en el clavo', 'desafío', 'car', 'coche', 'carro', 'auto', 'apartment', 'piso', 'departamento', 'cool', 'guay', 'chido', 'copado', 'genial', 'friend', 'amigo', 'coffee', 'café']);
     const filtered = currentKnown.filter((w) => !sandboxWords.has(w));
     await new Promise((resolve) => chrome.storage.local.set({ knownWords: filtered }, resolve));
@@ -81,7 +81,7 @@
   });
 
   openLibraryBtn.addEventListener('click', () => {
-    chrome.runtime.sendMessage({ type: 'SOMBRA_OPEN_SIDEPANEL' }).catch(() => {});
+    chrome.runtime.sendMessage({ type: 'SUBTEXT_OPEN_SIDEPANEL' }).catch(() => {});
   });
 
   init();

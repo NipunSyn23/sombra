@@ -228,7 +228,7 @@
       return { translation: '', source: 'none', dictionaryMatch: null };
     }
 
-    const dict = global.SombraDictionary || null;
+    const dict = global.SubtextDictionary || null;
     let dictMatch = null;
     if (dict) {
       dictMatch =
@@ -350,7 +350,7 @@
     const cleanContext = String(contextSentence || '').trim();
     const reg = REGION_NAMES[region] ? region : 'neutral';
     const opts = options || {};
-    const dict = global.SombraDictionary || null;
+    const dict = global.SubtextDictionary || null;
 
     // Build best local fallback first (dictionary + translator)
     const dictMatch = dict ? dict.lookupSpanish(cleanPhrase, reg) : null;
@@ -426,7 +426,7 @@
     resetSessions,
   };
 
-  global.SombraAI = api;
+  global.SubtextAI = api;
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   }

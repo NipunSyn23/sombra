@@ -126,9 +126,9 @@
     while (curr && curr.nodeType === 1) {
       if (SKIP_TAGS.has(curr.tagName)) return false;
       if (curr.isContentEditable || curr.getAttribute('contenteditable') === 'true') return false;
-      if (curr.hasAttribute('data-sombra-ignore')) return false;
-      if (curr.classList && curr.classList.contains('sombra-word')) return false;
-      if (curr.id === 'sombra-tooltip-host') return false;
+      if (curr.hasAttribute('data-subtext-ignore')) return false;
+      if (curr.classList && curr.classList.contains('subtext-word')) return false;
+      if (curr.id === 'subtext-tooltip-host') return false;
       curr = curr.parentElement;
     }
     return true;
@@ -180,7 +180,7 @@
     stableHash,
   };
 
-  global.SombraContentHelpers = exportedHelpers;
+  global.SubtextContentHelpers = exportedHelpers;
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = exportedHelpers;
   }
@@ -189,21 +189,21 @@
   if (typeof document === 'undefined' || typeof window === 'undefined') {
     return;
   }
-  if (window.__SOMBRA_CONTENT_INITIALIZED__) {
+  if (window.__SUBTEXT_CONTENT_INITIALIZED__) {
     return;
   }
-  window.__SOMBRA_CONTENT_INITIALIZED__ = true;
+  window.__SUBTEXT_CONTENT_INITIALIZED__ = true;
 
   // --- Runtime State ---
 
   const runtime = {
-    settings: Object.assign({}, global.SombraStorage.DEFAULT_SETTINGS),
+    settings: Object.assign({}, global.SubtextStorage.DEFAULT_SETTINGS),
     knownWords: new Set(),
     pausedDomains: new Set(),
     savedVocab: [],
     pageLanguage: 'und',
     activeMode: 'none', // 'decode' | 'reverse' | 'sandbox' | 'none'
-    currentDomain: global.SombraStorage.normalizeDomain(window.location.hostname),
+    currentDomain: global.SubtextStorage.normalizeDomain(window.location.hostname),
     observer: null,
     mutationTimer: null,
     isMutatingOwnDom: false,
@@ -225,11 +225,11 @@
   // --- Inline Whisper-Quiet Styling ---
 
   function ensureInlineStyles() {
-    if (document.getElementById('sombra-inline-style')) return;
+    if (document.getElementById('subtext-inline-style')) return;
     const style = document.createElement('style');
-    style.id = 'sombra-inline-style';
+    style.id = 'subtext-inline-style';
     style.textContent = [
-      '.sombra-word {',
+      '.subtext-word {',
       '  font: inherit;',
       '  font-family: inherit;',
       '  font-size: inherit;',
@@ -247,10 +247,10 @@
       '  cursor: help;',
       '  transition: text-decoration-color 260ms ease;',
       '}',
-      '.sombra-word:hover {',
+      '.subtext-word:hover {',
       '  text-decoration-color: rgba(20, 148, 136, 0.95);',
       '}',
-      '.sombra-word.sombra-word--known {',
+      '.subtext-word.subtext-word--known {',
       '  text-decoration: none !important;',
       '  text-decoration-color: transparent !important;',
       '  cursor: inherit !important;',
@@ -267,8 +267,8 @@
     }
 
     const host = document.createElement('div');
-    host.id = 'sombra-tooltip-host';
-    host.setAttribute('data-sombra-ignore', 'true');
+    host.id = 'subtext-tooltip-host';
+    host.setAttribute('data-subtext-ignore', 'true');
     const shadow = host.attachShadow({ mode: 'open' });
 
     const styleEl = document.createElement('style');
@@ -283,33 +283,33 @@
     }
     if (!cssText) {
       cssText =
-        '.sombra-tooltip{position:fixed;background:#fff;color:#111;border:1px solid #d1d5db;border-radius:10px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.15);font:13px/1.4 system-ui,sans-serif;max-width:340px;pointer-events:auto}.sombra-tooltip.is-hidden,.sombra-tier2.is-hidden{display:none}';
+        '.subtext-tooltip{position:fixed;background:#fff;color:#111;border:1px solid #d1d5db;border-radius:10px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.15);font:13px/1.4 system-ui,sans-serif;max-width:340px;pointer-events:auto}.subtext-tooltip.is-hidden,.subtext-tier2.is-hidden{display:none}';
     }
     styleEl.textContent = cssText;
     shadow.appendChild(styleEl);
 
     const card = document.createElement('div');
-    card.className = 'sombra-tooltip is-hidden';
+    card.className = 'subtext-tooltip is-hidden';
     card.setAttribute('role', 'tooltip');
     card.innerHTML = [
-      '<div class="sombra-header">',
-      '  <div class="sombra-primary">',
-      '    <span class="sombra-translation"></span>',
-      '    <span class="sombra-pos"></span>',
+      '<div class="subtext-header">',
+      '  <div class="subtext-primary">',
+      '    <span class="subtext-translation"></span>',
+      '    <span class="subtext-pos"></span>',
       '  </div>',
-      '  <span class="sombra-saved-flash" aria-live="polite">✓ Saved</span>',
+      '  <span class="subtext-saved-flash" aria-live="polite">✓ Saved</span>',
       '</div>',
-      '<div class="sombra-colloquial-row is-hidden">',
-      '  <span class="sombra-badge"></span>',
-      '  <span class="sombra-colloquial-text"></span>',
+      '<div class="subtext-colloquial-row is-hidden">',
+      '  <span class="subtext-badge"></span>',
+      '  <span class="subtext-colloquial-text"></span>',
       '</div>',
-      '<div class="sombra-tier2 is-hidden"></div>',
-      '<div class="sombra-footer">',
-      '  <button type="button" class="sombra-action-btn" data-action="save"><span class="sombra-kbd">S</span> Save</button>',
-      '  <span class="sombra-dot">·</span>',
-      '  <button type="button" class="sombra-action-btn" data-action="known"><span class="sombra-kbd">K</span> Known</button>',
-      '  <span class="sombra-dot">·</span>',
-      '  <button type="button" class="sombra-action-btn" data-action="expand"><span class="sombra-kbd">E</span> <span class="sombra-expand-label">Expand</span></button>',
+      '<div class="subtext-tier2 is-hidden"></div>',
+      '<div class="subtext-footer">',
+      '  <button type="button" class="subtext-action-btn" data-action="save"><span class="subtext-kbd">S</span> Save</button>',
+      '  <span class="subtext-dot">·</span>',
+      '  <button type="button" class="subtext-action-btn" data-action="known"><span class="subtext-kbd">K</span> Known</button>',
+      '  <span class="subtext-dot">·</span>',
+      '  <button type="button" class="subtext-action-btn" data-action="expand"><span class="subtext-kbd">E</span> <span class="subtext-expand-label">Expand</span></button>',
       '</div>',
     ].join('');
 
@@ -365,18 +365,18 @@
     const data = runtime.tooltip.activeData;
     if (!el || !data) return;
 
-    const transEl = el.querySelector('.sombra-translation');
-    const posEl = el.querySelector('.sombra-pos');
-    const colRow = el.querySelector('.sombra-colloquial-row');
-    const badgeEl = el.querySelector('.sombra-badge');
-    const colTextEl = el.querySelector('.sombra-colloquial-text');
-    const tier2El = el.querySelector('.sombra-tier2');
-    const expandLabel = el.querySelector('.sombra-expand-label');
+    const transEl = el.querySelector('.subtext-translation');
+    const posEl = el.querySelector('.subtext-pos');
+    const colRow = el.querySelector('.subtext-colloquial-row');
+    const badgeEl = el.querySelector('.subtext-badge');
+    const colTextEl = el.querySelector('.subtext-colloquial-text');
+    const tier2El = el.querySelector('.subtext-tier2');
+    const expandLabel = el.querySelector('.subtext-expand-label');
 
     transEl.textContent = data.translation || data.word || '…';
     posEl.textContent = data.partOfSpeech || '';
 
-    const regionLabel = global.SombraDictionary.getRegionLabel(runtime.tooltip.activeRegion);
+    const regionLabel = global.SubtextDictionary.getRegionLabel(runtime.tooltip.activeRegion);
     const shortNote = data.regionalNote || data.idiomaticMeaning || '';
     if (data.isColloquial || shortNote) {
       colRow.classList.remove('is-hidden');
@@ -398,49 +398,49 @@
     } else {
       tier2El.classList.remove('is-hidden');
       if (data.loadingTier2) {
-        tier2El.innerHTML = '<div class="sombra-loading">Analyzing idiom &amp; regional usage…</div>';
+        tier2El.innerHTML = '<div class="subtext-loading">Analyzing idiom &amp; regional usage…</div>';
       } else {
         const regions = ['neutral', 'spain', 'mexico', 'argentina'];
         const chipsHtml = regions
           .map((r) => {
             const active = r === runtime.tooltip.activeRegion ? ' is-active' : '';
-            const short = global.SombraDictionary.getRegionShort(r);
-            return `<button type="button" class="sombra-chip${active}" data-region="${r}">${escapeHtml(short)}</button>`;
+            const short = global.SubtextDictionary.getRegionShort(r);
+            return `<button type="button" class="subtext-chip${active}" data-region="${r}">${escapeHtml(short)}</button>`;
           })
           .join('');
 
         const parts = [];
         if (data.literalMeaning || data.idiomaticMeaning) {
-          parts.push('<div class="sombra-breakdown">');
+          parts.push('<div class="subtext-breakdown">');
           if (data.literalMeaning) {
-            parts.push(`<div class="sombra-literal">Literally: &ldquo;${escapeHtml(data.literalMeaning)}&rdquo;</div>`);
+            parts.push(`<div class="subtext-literal">Literally: &ldquo;${escapeHtml(data.literalMeaning)}&rdquo;</div>`);
           }
           if (data.idiomaticMeaning) {
-            parts.push(`<div class="sombra-idiomatic">${escapeHtml(data.idiomaticMeaning)}</div>`);
+            parts.push(`<div class="subtext-idiomatic">${escapeHtml(data.idiomaticMeaning)}</div>`);
           }
           parts.push('</div>');
         }
 
-        parts.push('<div class="sombra-regional-box">');
-        parts.push('<div class="sombra-regional-header">');
-        parts.push('<span class="sombra-regional-title">Regional phrasing</span>');
-        parts.push(`<div class="sombra-region-chips">${chipsHtml}</div>`);
+        parts.push('<div class="subtext-regional-box">');
+        parts.push('<div class="subtext-regional-header">');
+        parts.push('<span class="subtext-regional-title">Regional phrasing</span>');
+        parts.push(`<div class="subtext-region-chips">${chipsHtml}</div>`);
         parts.push('</div>');
         if (data.regionalEquivalent) {
-          parts.push(`<div class="sombra-regional-equiv">${escapeHtml(data.regionalEquivalent)}</div>`);
+          parts.push(`<div class="subtext-regional-equiv">${escapeHtml(data.regionalEquivalent)}</div>`);
         }
         if (data.regionalNote) {
-          parts.push(`<div class="sombra-regional-note">${escapeHtml(data.regionalNote)}</div>`);
+          parts.push(`<div class="subtext-regional-note">${escapeHtml(data.regionalNote)}</div>`);
         } else {
           parts.push(
-            `<div class="sombra-regional-note">Standard usage in ${escapeHtml(regionLabel)}.</div>`
+            `<div class="subtext-regional-note">Standard usage in ${escapeHtml(regionLabel)}.</div>`
           );
         }
         parts.push('</div>');
 
         if (data.contextSentence) {
           parts.push(
-            `<div class="sombra-context">${formatContextWithBold(data.contextSentence, data.displayWord || data.word)}</div>`
+            `<div class="subtext-context">${formatContextWithBold(data.contextSentence, data.displayWord || data.word)}</div>`
           );
         }
 
@@ -464,7 +464,7 @@
     runtime.tooltip.expanded = Boolean(autoExpand);
     runtime.tooltip.open = true;
 
-    const flash = el.querySelector('.sombra-saved-flash');
+    const flash = el.querySelector('.subtext-saved-flash');
     if (flash) flash.classList.remove('is-active');
 
     el.classList.remove('is-hidden');
@@ -514,7 +514,7 @@
 
     const targetWord = data.spanishWord || data.word;
     const region = runtime.tooltip.activeRegion;
-    const analysis = await global.SombraAI.analyzePhrase(
+    const analysis = await global.SubtextAI.analyzePhrase(
       targetWord,
       data.contextSentence,
       region
@@ -554,7 +554,7 @@
     if (!runtime.tooltip.open || !runtime.tooltip.activeData) return;
     const data = runtime.tooltip.activeData;
     try {
-      await global.SombraStorage.saveVocabItem({
+      await global.SubtextStorage.saveVocabItem({
         word: data.spanishWord || data.word,
         translation: data.translation,
         partOfSpeech: data.partOfSpeech || '',
@@ -568,51 +568,51 @@
         timestamp: Date.now(),
       });
 
-      const flash = runtime.tooltip.el && runtime.tooltip.el.querySelector('.sombra-saved-flash');
+      const flash = runtime.tooltip.el && runtime.tooltip.el.querySelector('.subtext-saved-flash');
       if (flash) {
         flash.classList.add('is-active');
         setTimeout(() => flash.classList.remove('is-active'), 1600);
       }
 
       document.dispatchEvent(
-        new CustomEvent('sombra:word-saved', {
+        new CustomEvent('subtext:word-saved', {
           detail: { word: data.spanishWord || data.word, translation: data.translation },
         })
       );
     } catch (err) {
-      console.error('[Sombra] Failed to save vocab item:', err);
+      console.error('[Subtext] Failed to save vocab item:', err);
     }
   }
 
   async function handleKnownAction() {
     if (!runtime.tooltip.open || !runtime.tooltip.activeData) return;
     const data = runtime.tooltip.activeData;
-    const primary = global.SombraStorage.normalizeWord(data.spanishWord || data.word);
-    const original = global.SombraStorage.normalizeWord(data.originalWord || data.translation);
+    const primary = global.SubtextStorage.normalizeWord(data.spanishWord || data.word);
+    const original = global.SubtextStorage.normalizeWord(data.originalWord || data.translation);
 
     try {
-      const updated = await global.SombraStorage.markWordKnown(primary, original ? [original] : []);
+      const updated = await global.SubtextStorage.markWordKnown(primary, original ? [original] : []);
       runtime.knownWords = new Set(updated);
 
       // Immediately fade out underlines on matching words across the page
-      const spans = document.querySelectorAll('.sombra-word');
+      const spans = document.querySelectorAll('.subtext-word');
       for (const span of spans) {
-        const w1 = global.SombraStorage.normalizeWord(span.dataset.sombraWord);
-        const w2 = global.SombraStorage.normalizeWord(span.dataset.sombraOriginal);
+        const w1 = global.SubtextStorage.normalizeWord(span.dataset.subtextWord);
+        const w2 = global.SubtextStorage.normalizeWord(span.dataset.subtextOriginal);
         if ((primary && (w1 === primary || w2 === primary)) || (original && (w1 === original || w2 === original))) {
-          span.classList.add('sombra-word--known');
-          span.removeAttribute('data-sombra-active');
+          span.classList.add('subtext-word--known');
+          span.removeAttribute('data-subtext-active');
         }
       }
 
       document.dispatchEvent(
-        new CustomEvent('sombra:word-known', {
+        new CustomEvent('subtext:word-known', {
           detail: { word: data.spanishWord || data.word },
         })
       );
       closeTooltipImmediate();
     } catch (err) {
-      console.error('[Sombra] Failed to mark word known:', err);
+      console.error('[Subtext] Failed to mark word known:', err);
     }
   }
 
@@ -620,24 +620,24 @@
 
   function attachWordListeners(span) {
     span.addEventListener('mouseenter', () => {
-      if (span.classList.contains('sombra-word--known')) return;
+      if (span.classList.contains('subtext-word--known')) return;
       clearTimeout(runtime.tooltip.hoverTimer);
       cancelHideTooltip();
 
       runtime.tooltip.hoverTimer = setTimeout(async () => {
-        if (!span.isConnected || span.classList.contains('sombra-word--known')) return;
+        if (!span.isConnected || span.classList.contains('subtext-word--known')) return;
         const rect = span.getBoundingClientRect();
         if (rect.width === 0 && rect.height === 0) return;
 
-        const kind = span.dataset.sombraKind;
-        const word = span.dataset.sombraWord || span.textContent.trim();
-        const original = span.dataset.sombraOriginal || '';
+        const kind = span.dataset.subtextKind;
+        const word = span.dataset.subtextWord || span.textContent.trim();
+        const original = span.dataset.subtextOriginal || '';
         const region = runtime.settings.region || 'neutral';
         const blockText = (span.closest('p, li, blockquote, article, div, section') || span.parentElement || document.body).textContent || '';
         const contextSentence = extractContextSentence(blockText, span.textContent.trim());
 
         if (kind === 'reverse') {
-          const dictMatch = global.SombraDictionary.lookupEnglish(original, region);
+          const dictMatch = global.SubtextDictionary.lookupEnglish(original, region);
           const payload = {
             kind: 'reverse',
             word,
@@ -645,7 +645,7 @@
             displayWord: span.textContent.trim(),
             originalWord: original,
             translation: original || (dictMatch && dictMatch.translation) || '',
-            partOfSpeech: (dictMatch && dictMatch.partOfSpeech) || span.dataset.sombraPos || '',
+            partOfSpeech: (dictMatch && dictMatch.partOfSpeech) || span.dataset.subtextPos || '',
             isColloquial: Boolean(dictMatch && dictMatch.isColloquial),
             literalMeaning: (dictMatch && dictMatch.literalMeaning) || '',
             idiomaticMeaning: (dictMatch && dictMatch.idiomaticMeaning) || '',
@@ -657,10 +657,10 @@
           await openTooltipForData(payload, rect, span, false);
         } else {
           // Decode mode
-          const dictMatch = global.SombraDictionary.lookupSpanish(word, region);
+          const dictMatch = global.SubtextDictionary.lookupSpanish(word, region);
           let translation = dictMatch ? dictMatch.translation : '';
           if (!translation) {
-            const tr = await global.SombraAI.translate(word, 'es', 'en', { region });
+            const tr = await global.SubtextAI.translate(word, 'es', 'en', { region });
             translation = tr.translation;
           }
           const payload = {
@@ -716,14 +716,14 @@
       if (rect.width === 0 && rect.height === 0) return;
 
       const region = runtime.settings.region || 'neutral';
-      const dictMatch = global.SombraDictionary.lookupSpanish(text, region);
+      const dictMatch = global.SubtextDictionary.lookupSpanish(text, region);
       const blockText =
         (containerEl.closest('p, li, blockquote, article, div, section') || containerEl).textContent || '';
       const contextSentence = extractContextSentence(blockText, text);
 
       const tr = dictMatch
         ? { translation: dictMatch.translation }
-        : await global.SombraAI.translate(text, 'es', 'en', { region });
+        : await global.SubtextAI.translate(text, 'es', 'en', { region });
 
       const isMultiWord = wordCount >= 2;
       const payload = {
@@ -802,7 +802,7 @@
 
   function buildSpanishIdiomList() {
     const idioms = [];
-    for (const entry of global.SombraDictionary.ENTRIES) {
+    for (const entry of global.SubtextDictionary.ENTRIES) {
       if (entry.pos !== 'idiom') continue;
       const phrases = new Set([entry.es]);
       if (entry.variants) {
@@ -827,7 +827,7 @@
     // 1. Check multi-word idioms first so "dar en el clavo" is wrapped as one cohesive span
     const lowerText = text.toLowerCase();
     for (const idiom of SPANISH_IDIOMS) {
-      const normIdiom = global.SombraStorage.normalizeWord(idiom);
+      const normIdiom = global.SubtextStorage.normalizeWord(idiom);
       if (runtime.knownWords.has(normIdiom)) continue;
       const idx = lowerText.indexOf(idiom.toLowerCase());
       if (idx !== -1) {
@@ -839,10 +839,10 @@
         if (before) frag.appendChild(document.createTextNode(before));
 
         const span = document.createElement('span');
-        span.className = 'sombra-word';
-        span.dataset.sombraKind = 'decode';
-        span.dataset.sombraWord = match;
-        span.dataset.sombraOriginal = match;
+        span.className = 'subtext-word';
+        span.dataset.subtextKind = 'decode';
+        span.dataset.subtextWord = match;
+        span.dataset.subtextOriginal = match;
         span.textContent = match;
         attachWordListeners(span);
         frag.appendChild(span);
@@ -868,7 +868,7 @@
 
     while ((match = tokenRegex.exec(text)) !== null) {
       const word = match[0];
-      const norm = global.SombraStorage.normalizeWord(word);
+      const norm = global.SubtextStorage.normalizeWord(word);
       if (SPANISH_STOP_WORDS.has(norm) || runtime.knownWords.has(norm)) {
         continue;
       }
@@ -878,10 +878,10 @@
       }
 
       const span = document.createElement('span');
-      span.className = 'sombra-word';
-      span.dataset.sombraKind = 'decode';
-      span.dataset.sombraWord = word;
-      span.dataset.sombraOriginal = word;
+      span.className = 'subtext-word';
+      span.dataset.subtextKind = 'decode';
+      span.dataset.subtextWord = word;
+      span.dataset.subtextOriginal = word;
       span.textContent = word;
       attachWordListeners(span);
       frag.appendChild(span);
@@ -899,15 +899,15 @@
   }
 
   function buildReversePool() {
-    const levelEntries = global.SombraDictionary.getEntriesUpToLevel(runtime.settings.cefrLevel);
+    const levelEntries = global.SubtextDictionary.getEntriesUpToLevel(runtime.settings.cefrLevel);
     const region = runtime.settings.region || 'neutral';
     const map = new Map();
 
     for (const entry of levelEntries) {
       if (entry.en.includes(' ')) continue; // Single-word clean swaps preserve sentence flow
-      const enNorm = global.SombraStorage.normalizeWord(entry.en);
-      const esWord = global.SombraDictionary.getSpanishForRegion(entry, region);
-      const esNorm = global.SombraStorage.normalizeWord(esWord);
+      const enNorm = global.SubtextStorage.normalizeWord(entry.en);
+      const esWord = global.SubtextDictionary.getSpanishForRegion(entry, region);
+      const esNorm = global.SubtextStorage.normalizeWord(esWord);
       if (runtime.knownWords.has(enNorm) || runtime.knownWords.has(esNorm)) continue;
       map.set(enNorm, {
         en: entry.en,
@@ -919,8 +919,8 @@
 
     // Include previously saved learning words that aren't marked known
     for (const item of runtime.savedVocab) {
-      const enNorm = global.SombraStorage.normalizeWord(item.translation);
-      const esNorm = global.SombraStorage.normalizeWord(item.word);
+      const enNorm = global.SubtextStorage.normalizeWord(item.translation);
+      const esNorm = global.SubtextStorage.normalizeWord(item.word);
       if (!enNorm || enNorm.includes(' ') || !esNorm) continue;
       if (runtime.knownWords.has(enNorm) || runtime.knownWords.has(esNorm)) continue;
       map.set(enNorm, {
@@ -960,11 +960,11 @@
       }
 
       const span = document.createElement('span');
-      span.className = 'sombra-word';
-      span.dataset.sombraKind = 'reverse';
-      span.dataset.sombraWord = candidate.es;
-      span.dataset.sombraOriginal = word;
-      span.dataset.sombraPos = candidate.pos || '';
+      span.className = 'subtext-word';
+      span.dataset.subtextKind = 'reverse';
+      span.dataset.subtextWord = candidate.es;
+      span.dataset.subtextOriginal = word;
+      span.dataset.subtextPos = candidate.pos || '';
       span.textContent = matchCase(word, candidate.es);
       attachWordListeners(span);
       frag.appendChild(span);
@@ -984,9 +984,9 @@
   function teardownAllOverlays() {
     closeTooltipImmediate();
     runtime.isMutatingOwnDom = true;
-    const spans = document.querySelectorAll('.sombra-word');
+    const spans = document.querySelectorAll('.subtext-word');
     for (const span of spans) {
-      const original = span.dataset.sombraOriginal || span.textContent;
+      const original = span.dataset.subtextOriginal || span.textContent;
       const parent = span.parentNode;
       if (parent) {
         parent.replaceChild(document.createTextNode(original), span);
@@ -1010,10 +1010,10 @@
     try {
       // Special support for welcome interactive sandbox
       const sandboxDecodeEls = root.querySelectorAll
-        ? root.querySelectorAll('[data-sombra-sandbox="decode"]')
+        ? root.querySelectorAll('[data-subtext-sandbox="decode"]')
         : [];
       const sandboxReverseEls = root.querySelectorAll
-        ? root.querySelectorAll('[data-sombra-sandbox="reverse"]')
+        ? root.querySelectorAll('[data-subtext-sandbox="reverse"]')
         : [];
 
       if (sandboxDecodeEls.length > 0 || sandboxReverseEls.length > 0) {
@@ -1051,13 +1051,13 @@
   }
 
   async function determineActiveMode() {
-    if (document.querySelector('[data-sombra-sandbox]')) {
+    if (document.querySelector('[data-subtext-sandbox]')) {
       runtime.activeMode = 'sandbox';
       return 'sandbox';
     }
 
     const sample = samplePageText();
-    const detected = await global.SombraAI.detectLanguage(sample);
+    const detected = await global.SubtextAI.detectLanguage(sample);
     if (detected.confidence >= LANG_CONFIDENCE_THRESHOLD) {
       runtime.pageLanguage = detected.language;
     } else {
@@ -1113,10 +1113,10 @@
   async function bootstrap() {
     try {
       const [settings, known, paused, vocab] = await Promise.all([
-        global.SombraStorage.getSettings(),
-        global.SombraStorage.getKnownWords(),
-        global.SombraStorage.getPausedDomains(),
-        global.SombraStorage.getVocab(),
+        global.SubtextStorage.getSettings(),
+        global.SubtextStorage.getKnownWords(),
+        global.SubtextStorage.getPausedDomains(),
+        global.SubtextStorage.getVocab(),
       ]);
 
       runtime.settings = settings;
@@ -1132,7 +1132,7 @@
 
       if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onMessage) {
         chrome.runtime.onMessage.addListener((msg) => {
-          if (!msg || msg.type !== 'SOMBRA_STATE_UPDATED') return;
+          if (!msg || msg.type !== 'SUBTEXT_STATE_UPDATED') return;
           if (msg.settings) runtime.settings = msg.settings;
           if (Array.isArray(msg.pausedDomains)) runtime.pausedDomains = new Set(msg.pausedDomains);
           if (Array.isArray(msg.knownWords)) runtime.knownWords = new Set(msg.knownWords);
@@ -1167,7 +1167,7 @@
 
       await refreshAll();
     } catch (err) {
-      console.error('[Sombra] Content script initialization failed:', err);
+      console.error('[Subtext] Content script initialization failed:', err);
     }
   }
 
