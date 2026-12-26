@@ -36,7 +36,7 @@ for (const file of jsFiles) {
 }
 
 // 2. Check for leftover TODO/FIXME/stub markers in extension files
-const forbiddenPatterns = [/\bTODO\b/, /\bFIXME\b/, /\bPLACEHOLDER\b/i];
+const forbiddenPatterns = [/\bTODO\b/, /\bFIXME\b/, /\bSTUB\b/];
 for (const file of files) {
   if (!/\.(js|html|css|json)$/.test(file)) continue;
   const content = fs.readFileSync(file, 'utf8');
