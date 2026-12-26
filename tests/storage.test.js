@@ -46,7 +46,7 @@ describe('SubtextStorage', () => {
       mode: 'both',
       region: 'neutral',
       cefrLevel: 'B1',
-      density: 5,
+      density: 12,
     });
 
     const updated = await SubtextStorage.saveSettings({
@@ -55,7 +55,7 @@ describe('SubtextStorage', () => {
       cefrLevel: 'INVALID',
     });
     assert.equal(updated.region, 'mexico');
-    assert.equal(updated.density, 15);
+    assert.equal(updated.density, 40);
     assert.equal(updated.cefrLevel, 'B1');
   });
 
