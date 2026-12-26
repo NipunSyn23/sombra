@@ -1,0 +1,676 @@
+(function (global) {
+  'use strict';
+
+  const CEFR_ORDER = Object.freeze(['A2', 'B1', 'B2', 'C1']);
+
+  const REGION_META = Object.freeze({
+    neutral: { label: 'Neutral', badge: 'Neutral', short: 'Neutral' },
+    spain: { label: 'Spain', badge: 'ES Spain', short: 'ES' },
+    mexico: { label: 'Mexico', badge: 'MX Mexico', short: 'MX' },
+    argentina: { label: 'Argentina', badge: 'AR Argentina', short: 'AR' },
+  });
+
+  function makeEntry(en, es, pos, cefr, opts) {
+    const o = opts || {};
+    const variants = Object.assign(
+      { neutral: es, spain: es, mexico: es, argentina: es },
+      o.variants || {}
+    );
+    const regionalNote = Object.assign(
+      {
+        neutral: o.note || '',
+        spain: o.noteSpain || o.note || '',
+        mexico: o.noteMexico || o.note || '',
+        argentina: o.noteArgentina || o.note || '',
+      },
+      o.regionalNote || {}
+    );
+    return {
+      en,
+      es,
+      pos,
+      cefr,
+      variants,
+      isColloquial: Boolean(o.isColloquial),
+      literalMeaning: o.literalMeaning || '',
+      idiomaticMeaning: o.idiomaticMeaning || '',
+      regionalNote,
+    };
+  }
+
+  // Curated 124-entry starter dictionary covering A2-C1 nouns, verbs, adjectives, and idioms
+  const ENTRIES = [
+    // --- Everyday Nouns (A2-B1) ---
+    makeEntry('car', 'coche', 'n.', 'A2', {
+      variants: { neutral: 'auto', spain: 'coche', mexico: 'carro', argentina: 'auto' },
+      noteSpain: 'In Spain, "coche" is the standard everyday word for car.',
+      noteMexico: 'In Mexico, "carro" is used far more often than "coche".',
+      noteArgentina: 'In Argentina, "auto" is universally used.',
+    }),
+    makeEntry('bus', 'autobús', 'n.', 'A2', {
+      variants: { neutral: 'autobús', spain: 'autobús', mexico: 'camión', argentina: 'colectivo' },
+      noteMexico: 'In Mexico, city buses are commonly called "camión".',
+      noteArgentina: 'In Argentina, a city bus is always a "colectivo" (or "bondi" colloquially).',
+    }),
+    makeEntry('apartment', 'apartamento', 'n.', 'A2', {
+      variants: { neutral: 'apartamento', spain: 'piso', mexico: 'departamento', argentina: 'departamento' },
+      noteSpain: 'In Spain, "piso" refers to an apartment, not just a floor.',
+      noteMexico: 'In Mexico, "departamento" (or "depa") is standard.',
+      noteArgentina: 'In Argentina, "departamento" (or "depto") is standard.',
+    }),
+    makeEntry('phone', 'teléfono', 'n.', 'A2', {
+      variants: { neutral: 'teléfono', spain: 'móvil', mexico: 'celular', argentina: 'celular' },
+      noteSpain: 'In Spain, a mobile phone is always "el móvil".',
+      noteMexico: 'In Latin America, "celular" (or "cel") is the everyday term.',
+      noteArgentina: 'In Argentina, "celular" or "celu" is standard.',
+    }),
+    makeEntry('computer', 'computadora', 'n.', 'A2', {
+      variants: { neutral: 'computadora', spain: 'ordenador', mexico: 'computadora', argentina: 'computadora' },
+      noteSpain: 'In Spain, "ordenador" is standard; "computadora" sounds Latin American.',
+      noteArgentina: 'Often shortened to "la compu" in Argentina.',
+    }),
+    makeEntry('job', 'trabajo', 'n.', 'A2', {
+      variants: { neutral: 'trabajo', spain: 'curro', mexico: 'chamba', argentina: 'laburo' },
+      isColloquial: true,
+      noteSpain: '"Curro" is ubiquitous colloquial Spanish in Spain for work/job.',
+      noteMexico: '"Chamba" is the signature Mexican colloquial word for job.',
+      noteArgentina: '"Laburo" (from Italian lavoro) is everyday Rioplatense for job.',
+    }),
+    makeEntry('money', 'dinero', 'n.', 'A2', {
+      variants: { neutral: 'dinero', spain: 'pasta', mexico: 'lana', argentina: 'plata' },
+      isColloquial: true,
+      noteSpain: 'Colloquially called "pasta" in Spain.',
+      noteMexico: 'Colloquially called "lana" or "feria" in Mexico.',
+      noteArgentina: '"Plata" is standard everyday speech; "guita" is slang.',
+    }),
+    makeEntry('friend', 'amigo', 'n.', 'A2', {
+      variants: { neutral: 'amigo', spain: 'colega', mexico: 'cuate', argentina: 'amigo' },
+      noteSpain: '"Colega" or "tío/tía" is common among friends in Spain.',
+      noteMexico: '"Cuate" or "compa" is warm colloquial Mexican for buddy.',
+      noteArgentina: '"Che" or "pibe/piba" is often used in friendly address.',
+    }),
+    makeEntry('kid', 'niño', 'n.', 'A2', {
+      variants: { neutral: 'niño', spain: 'crío', mexico: 'chamaco', argentina: 'pibe' },
+      noteSpain: '"Crío" or "chaval" is very common in Spain.',
+      noteMexico: '"Chamaco" or "escuincle" is used colloquially in Mexico.',
+      noteArgentina: '"Pibe" (or "chico") is quintessential Argentine Spanish.',
+    }),
+    makeEntry('jacket', 'chaqueta', 'n.', 'A2', {
+      variants: { neutral: 'chaqueta', spain: 'cazadora', mexico: 'chamarra', argentina: 'campera' },
+      noteMexico: 'In Mexico, "chamarra" is the universal word for jacket.',
+      noteArgentina: 'In Argentina, "campera" is used for almost all jackets.',
+    }),
+    makeEntry('glasses', 'gafas', 'n.', 'A2', {
+      variants: { neutral: 'lentes', spain: 'gafas', mexico: 'lentes', argentina: 'anteojos' },
+      noteSpain: 'In Spain, eyeglasses are always "gafas".',
+      noteArgentina: 'In Argentina, "anteojos" is the everyday word.',
+    }),
+    makeEntry('strawberry', 'fresa', 'n.', 'A2', {
+      variants: { neutral: 'fresa', spain: 'fresa', mexico: 'fresa', argentina: 'frutilla' },
+      noteArgentina: 'In Argentina and Chile, strawberries are called "frutillas".',
+    }),
+    makeEntry('peach', 'durazno', 'n.', 'A2', {
+      variants: { neutral: 'durazno', spain: 'melocotón', mexico: 'durazno', argentina: 'durazno' },
+      noteSpain: 'In Spain, a peach is called "melocotón".',
+    }),
+    makeEntry('potato', 'papa', 'n.', 'A2', {
+      variants: { neutral: 'papa', spain: 'patata', mexico: 'papa', argentina: 'papa' },
+      noteSpain: 'In Spain, "patata" is standard ("papa" is used in Latin America and the Canary Islands).',
+    }),
+    makeEntry('juice', 'jugo', 'n.', 'A2', {
+      variants: { neutral: 'jugo', spain: 'zumo', mexico: 'jugo', argentina: 'jugo' },
+      noteSpain: 'In Spain, fruit juice is always "zumo".',
+    }),
+    makeEntry('cake', 'pastel', 'n.', 'A2', {
+      variants: { neutral: 'pastel', spain: 'tarta', mexico: 'pastel', argentina: 'torta' },
+      noteSpain: 'In Spain, birthday cake is "tarta".',
+      noteArgentina: 'In Argentina, cake is "torta" (whereas in Mexico, a "torta" is a sandwich).',
+    }),
+    makeEntry('avocado', 'aguacate', 'n.', 'A2', {
+      variants: { neutral: 'aguacate', spain: 'aguacate', mexico: 'aguacate', argentina: 'palta' },
+      noteArgentina: 'In Argentina, Chile, and Peru, avocado is "palta".',
+    }),
+    makeEntry('pool', 'piscina', 'n.', 'A2', {
+      variants: { neutral: 'piscina', spain: 'piscina', mexico: 'alberca', argentina: 'pileta' },
+      noteMexico: 'In Mexico, a swimming pool is an "alberca".',
+      noteArgentina: 'In Argentina, a swimming pool is a "pileta".',
+    }),
+    makeEntry('ticket', 'boleto', 'n.', 'A2', {
+      variants: { neutral: 'boleto', spain: 'entrada', mexico: 'boleto', argentina: 'entrada' },
+      noteSpain: '"Entrada" for events and "billete" for transport in Spain.',
+    }),
+    makeEntry('wallet', 'billetera', 'n.', 'A2', {
+      variants: { neutral: 'billetera', spain: 'cartera', mexico: 'cartera', argentina: 'billetera' },
+    }),
+    makeEntry('suitcase', 'maleta', 'n.', 'A2', {
+      variants: { neutral: 'maleta', spain: 'maleta', mexico: 'maleta', argentina: 'valija' },
+      noteArgentina: 'In Argentina, a suitcase is commonly called "valija".',
+    }),
+    makeEntry('sidewalk', 'acera', 'n.', 'B1', {
+      variants: { neutral: 'acera', spain: 'acera', mexico: 'banqueta', argentina: 'vereda' },
+      noteMexico: 'In Mexico, the sidewalk is the "banqueta".',
+      noteArgentina: 'In Argentina, the sidewalk is the "vereda".',
+    }),
+    makeEntry('refrigerator', 'refrigerador', 'n.', 'A2', {
+      variants: { neutral: 'refrigerador', spain: 'nevera', mexico: 'refri', argentina: 'heladera' },
+      noteSpain: 'In Spain, "nevera" or "frigorífico" is standard.',
+      noteArgentina: 'In Argentina, a fridge is always "heladera".',
+    }),
+    makeEntry('straw', 'pajita', 'n.', 'B1', {
+      variants: { neutral: 'popote', spain: 'pajita', mexico: 'popote', argentina: 'sorbete' },
+      noteMexico: 'In Mexico, a drinking straw is a "popote".',
+      noteArgentina: 'In Argentina, use "sorbete" (avoid "pajita").',
+    }),
+    makeEntry('pen', 'bolígrafo', 'n.', 'A2', {
+      variants: { neutral: 'bolígrafo', spain: 'boli', mexico: 'pluma', argentina: 'birome' },
+      noteMexico: 'In Mexico, an everyday pen is simply "pluma".',
+      noteArgentina: 'In Argentina, pens are called "birome" (after inventor László Bíró).',
+    }),
+    makeEntry('hangover', 'resaca', 'n.', 'B1', {
+      variants: { neutral: 'resaca', spain: 'resaca', mexico: 'cruda', argentina: 'resaca' },
+      isColloquial: true,
+      noteMexico: 'In Mexico, a hangover is universally called "la cruda".',
+    }),
+    makeEntry('party', 'fiesta', 'n.', 'A2', {
+      variants: { neutral: 'fiesta', spain: 'fiesta', mexico: 'pachanga', argentina: 'joda' },
+      isColloquial: true,
+      noteMexico: '"Pachanga" or "peda" is colloquial Mexican for a lively party.',
+      noteArgentina: '"Salir de joda" means to go out partying in Argentina.',
+    }),
+    makeEntry('house', 'casa', 'n.', 'A2'),
+    makeEntry('book', 'libro', 'n.', 'A2'),
+    makeEntry('water', 'agua', 'n.', 'A2'),
+    makeEntry('coffee', 'café', 'n.', 'A2'),
+    makeEntry('morning', 'mañana', 'n.', 'A2'),
+    makeEntry('night', 'noche', 'n.', 'A2'),
+    makeEntry('city', 'ciudad', 'n.', 'A2'),
+    makeEntry('street', 'calle', 'n.', 'A2'),
+    makeEntry('weather', 'clima', 'n.', 'A2', {
+      variants: { neutral: 'clima', spain: 'tiempo', mexico: 'clima', argentina: 'clima' },
+      noteSpain: 'In Spain, daily weather is usually "el tiempo".',
+    }),
+    makeEntry('window', 'ventana', 'n.', 'A2'),
+    makeEntry('door', 'puerta', 'n.', 'A2'),
+    makeEntry('table', 'mesa', 'n.', 'A2'),
+    makeEntry('chair', 'silla', 'n.', 'A2'),
+    makeEntry('kitchen', 'cocina', 'n.', 'A2'),
+    makeEntry('market', 'mercado', 'n.', 'A2'),
+    makeEntry('bridge', 'puente', 'n.', 'B1'),
+    makeEntry('neighborhood', 'barrio', 'n.', 'B1', {
+      variants: { neutral: 'barrio', spain: 'barrio', mexico: 'colonia', argentina: 'barrio' },
+      noteMexico: 'In Mexico, urban neighborhoods are officially called "colonias".',
+    }),
+    makeEntry('shadow', 'sombra', 'n.', 'B1', {
+      note: 'Also means shade—e.g., "a la sombra" (in the shade).',
+    }),
+    makeEntry('whisper', 'susurro', 'n.', 'B2'),
+    makeEntry('challenge', 'desafío', 'n.', 'B1', {
+      variants: { neutral: 'desafío', spain: 'reto', mexico: 'reto', argentina: 'desafío' },
+    }),
+    makeEntry('habit', 'costumbre', 'n.', 'B1'),
+    makeEntry('schedule', 'horario', 'n.', 'B1'),
+    makeEntry('meeting', 'reunión', 'n.', 'B1'),
+    makeEntry('budget', 'presupuesto', 'n.', 'B2'),
+    makeEntry('deadline', 'plazo', 'n.', 'B2'),
+    makeEntry('outcome', 'resultado', 'n.', 'B2'),
+    makeEntry('pattern', 'patrón', 'n.', 'B2'),
+    makeEntry('nuance', 'matiz', 'n.', 'C1'),
+    makeEntry('threshold', 'umbral', 'n.', 'C1'),
+    makeEntry('breakthrough', 'avance', 'n.', 'C1'),
+    makeEntry('predicament', 'aprieto', 'n.', 'C1'),
+    makeEntry('resilience', 'resiliencia', 'n.', 'C1'),
+    makeEntry('footprint', 'huella', 'n.', 'B2'),
+
+    // --- High-Frequency Verbs (A2-C1) ---
+    makeEntry('drive', 'conducir', 'v.', 'A2', {
+      variants: { neutral: 'manejar', spain: 'conducir', mexico: 'manejar', argentina: 'manejar' },
+      noteSpain: 'In Spain, "conducir" is standard; "manejar" is standard across Latin America.',
+    }),
+    makeEntry('take', 'tomar', 'v.', 'A2', {
+      variants: { neutral: 'tomar', spain: 'coger', mexico: 'agarrar', argentina: 'agarrar' },
+      noteSpain: '"Coger" is completely neutral in Spain (e.g., coger el metro), but taboo in Mexico and Argentina!',
+      noteMexico: 'Use "tomar" or "agarrar" in Mexico; avoid "coger".',
+      noteArgentina: 'Use "tomar" or "agarrar" in Argentina; avoid "coger".',
+    }),
+    makeEntry('hurry', 'apurar', 'v.', 'B1', {
+      variants: { neutral: 'apresurarse', spain: 'darse prisa', mexico: 'apurarse', argentina: 'apurarse' },
+      noteSpain: '"¡Date prisa!" is standard in Spain.',
+      noteMexico: '"¡Apúrate!" is everyday Mexican Spanish.',
+      noteArgentina: '"¡Apurate!" (voseo) is everyday Argentine Spanish.',
+    }),
+    makeEntry('understand', 'entender', 'v.', 'A2', {
+      variants: { neutral: 'entender', spain: 'entender', mexico: 'captar', argentina: 'entender' },
+    }),
+    makeEntry('remember', 'recordar', 'v.', 'A2'),
+    makeEntry('forget', 'olvidar', 'v.', 'A2'),
+    makeEntry('improve', 'mejorar', 'v.', 'B1'),
+    makeEntry('achieve', 'lograr', 'v.', 'B1'),
+    makeEntry('avoid', 'evitar', 'v.', 'B1'),
+    makeEntry('suggest', 'sugerir', 'v.', 'B1'),
+    makeEntry('notice', 'notar', 'v.', 'B1', {
+      variants: { neutral: 'notar', spain: 'fijarse', mexico: 'fijarse', argentina: 'notar' },
+    }),
+    makeEntry('solve', 'resolver', 'v.', 'B1'),
+    makeEntry('share', 'compartir', 'v.', 'A2'),
+    makeEntry('build', 'construir', 'v.', 'B1'),
+    makeEntry('choose', 'elegir', 'v.', 'A2'),
+    makeEntry('discover', 'descubrir', 'v.', 'B1'),
+    makeEntry('overcome', 'superar', 'v.', 'B2'),
+    makeEntry('thrive', 'prosperar', 'v.', 'C1'),
+    makeEntry('unravel', 'desentrañar', 'v.', 'C1'),
+    makeEntry('postpone', 'posponer', 'v.', 'B2', {
+      variants: { neutral: 'posponer', spain: 'aplazar', mexico: 'posponer', argentina: 'postergar' },
+    }),
+    makeEntry('wander', 'deambular', 'v.', 'C1'),
+    makeEntry('whisper', 'susurrar', 'v.', 'B2'),
+    makeEntry('adapt', 'adaptarse', 'v.', 'B1'),
+    makeEntry('hesitate', 'dudar', 'v.', 'B2'),
+    makeEntry('summarize', 'resumir', 'v.', 'B2'),
+    makeEntry('highlight', 'destacar', 'v.', 'B2'),
+    makeEntry('embrace', 'abrazar', 'v.', 'B2'),
+    makeEntry('trigger', 'desencadenar', 'v.', 'C1'),
+
+    // --- High-Frequency Adjectives (A2-C1) ---
+    makeEntry('cool', 'genial', 'adj.', 'A2', {
+      variants: { neutral: 'genial', spain: 'guay', mexico: 'chido', argentina: 'copado' },
+      isColloquial: true,
+      noteSpain: '"Guay" (or "mola") is classic colloquial Spanish in Spain.',
+      noteMexico: '"Chido" or "padre" is iconic Mexican slang for cool.',
+      noteArgentina: '"Copado" or "bárbaro" is everyday Argentine for cool.',
+    }),
+    makeEntry('angry', 'enojado', 'adj.', 'A2', {
+      variants: { neutral: 'enojado', spain: 'enfadado', mexico: 'enojado', argentina: 'enojado' },
+      noteSpain: 'In Spain, "enfadado" is standard ("enojado" sounds formal or Latin American).',
+    }),
+    makeEntry('cute', 'lindo', 'adj.', 'A2', {
+      variants: { neutral: 'lindo', spain: 'mono', mexico: 'lindo', argentina: 'lindo' },
+      noteSpain: 'In Spain, "mono/mona" is very common for cute.',
+    }),
+    makeEntry('lazy', 'perezoso', 'adj.', 'B1', {
+      variants: { neutral: 'perezoso', spain: 'vago', mexico: 'flojo', argentina: 'fiaca' },
+      isColloquial: true,
+      noteMexico: '"Flojo" (and "qué flojera") is standard in Mexico.',
+      noteArgentina: '"Tener fiaca" means feeling lazy in Argentina.',
+    }),
+    makeEntry('embarrassed', 'avergonzado', 'adj.', 'B1', {
+      variants: { neutral: 'avergonzado', spain: 'cortado', mexico: 'apenado', argentina: 'avergonzado' },
+      noteMexico: 'In Mexico, "apenado" or "qué pena" usually means embarrassed, not sad.',
+    }),
+    makeEntry('quiet', 'silencioso', 'adj.', 'A2'),
+    makeEntry('bright', 'brillante', 'adj.', 'B1'),
+    makeEntry('subtle', 'sutil', 'adj.', 'B2'),
+    makeEntry('steady', 'constante', 'adj.', 'B2'),
+    makeEntry('reliable', 'confiable', 'adj.', 'B2', {
+      variants: { neutral: 'confiable', spain: 'fiable', mexico: 'confiable', argentina: 'confiable' },
+      noteSpain: 'In Spain, "fiable" is preferred over "confiable".',
+    }),
+    makeEntry('seamless', 'fluido', 'adj.', 'C1'),
+    makeEntry('overwhelming', 'abrumador', 'adj.', 'C1'),
+    makeEntry('curious', 'curioso', 'adj.', 'A2'),
+    makeEntry('patient', 'paciente', 'adj.', 'B1'),
+    makeEntry('stubborn', 'terco', 'adj.', 'B2', {
+      variants: { neutral: 'terco', spain: 'cabezota', mexico: 'necio', argentina: 'cabeza dura' },
+    }),
+    makeEntry('thoughtful', 'considerado', 'adj.', 'B2'),
+    makeEntry('scarce', 'escaso', 'adj.', 'C1'),
+    makeEntry('vivid', 'vívido', 'adj.', 'C1'),
+    makeEntry('everyday', 'cotidiano', 'adj.', 'B2'),
+    makeEntry('fleeting', 'efímero', 'adj.', 'C1'),
+
+    // --- Common Everyday Idioms & Colloquial Phrases (B1-C1) ---
+    makeEntry('hit the nail on the head', 'dar en el clavo', 'idiom', 'B2', {
+      variants: {
+        neutral: 'dar en el clavo',
+        spain: 'dar en el clavo',
+        mexico: 'darle al clavo',
+        argentina: 'pegar en el clavo',
+      },
+      isColloquial: true,
+      literalMeaning: 'to hit the nail',
+      idiomaticMeaning: 'to get something exactly right or identify the exact cause of a problem',
+      note: 'Widely understood across the Spanish-speaking world.',
+      noteSpain: 'In Spain, "dar en el clavo" or "dar en la diana" is used in everyday conversation.',
+      noteMexico: 'In Mexico, you will often hear "darle al clavo" or "atinarle".',
+      noteArgentina: 'In Argentina, both "dar en el clavo" and "pegarla" are common.',
+    }),
+    makeEntry('piece of cake', 'pan comido', 'idiom', 'B1', {
+      variants: {
+        neutral: 'pan comido',
+        spain: 'pan comido',
+        mexico: 'papita',
+        argentina: 'una pavada',
+      },
+      isColloquial: true,
+      literalMeaning: 'eaten bread',
+      idiomaticMeaning: 'something extremely easy to do',
+      noteSpain: '"Estar chupado" is also very common in Spain.',
+      noteMexico: 'In Mexico, "está papita" or "pan comido" is everyday speech.',
+      noteArgentina: 'In Argentina, "es una pavada" or "es una papa" means super easy.',
+    }),
+    makeEntry('cost an arm and a leg', 'costar un ojo de la cara', 'idiom', 'B2', {
+      variants: {
+        neutral: 'costar un ojo de la cara',
+        spain: 'costar un riñón',
+        mexico: 'salir en un ojo de la cara',
+        argentina: 'salir un huevo',
+      },
+      isColloquial: true,
+      literalMeaning: 'to cost an eye from the face',
+      idiomaticMeaning: 'to be extraordinarily expensive',
+      noteSpain: '"Costar un riñón" (a kidney) is equally popular in Spain.',
+      noteArgentina: 'Colloquially "salir un ojo de la cara" or "salir carísimo".',
+    }),
+    makeEntry('beat around the bush', 'andarse por las ramas', 'idiom', 'B2', {
+      variants: {
+        neutral: 'andarse por las ramas',
+        spain: 'irse por las ramas',
+        mexico: 'darle vueltas al asunto',
+        argentina: 'dar vueltas',
+      },
+      isColloquial: true,
+      literalMeaning: 'to walk through the branches',
+      idiomaticMeaning: 'to avoid getting directly to the main point',
+    }),
+    makeEntry('pull someone\'s leg', 'tomar el pelo', 'idiom', 'B2', {
+      variants: {
+        neutral: 'tomar el pelo',
+        spain: 'tomar el pelo',
+        mexico: 'cotorrear',
+        argentina: 'cargar',
+      },
+      isColloquial: true,
+      literalMeaning: 'to take the hair',
+      idiomaticMeaning: 'to tease or joke with someone playfully',
+      noteArgentina: 'In Argentina, "me estás cargando" means "are you kidding me?".',
+    }),
+    makeEntry('break the ice', 'romper el hielo', 'idiom', 'B1', {
+      isColloquial: true,
+      literalMeaning: 'to break the ice',
+      idiomaticMeaning: 'to ease tension and start a friendly conversation',
+    }),
+    makeEntry('in the blink of an eye', 'en un abrir y cerrar de ojos', 'idiom', 'B2', {
+      isColloquial: true,
+      literalMeaning: 'in an opening and closing of eyes',
+      idiomaticMeaning: 'instantly; very quickly',
+    }),
+    makeEntry('speak of the devil', 'hablando del rey de Roma', 'idiom', 'B2', {
+      isColloquial: true,
+      literalMeaning: 'speaking of the king of Rome',
+      idiomaticMeaning: 'said when the person you were just talking about walks in',
+    }),
+    makeEntry('never mind', 'no importa', 'idiom', 'A2', {
+      variants: {
+        neutral: 'no importa',
+        spain: 'da igual',
+        mexico: 'no pasa nada',
+        argentina: 'no pasa nada',
+      },
+      isColloquial: true,
+      literalMeaning: 'nothing happens / it gives equal',
+      idiomaticMeaning: 'no worries; it does not matter',
+    }),
+    makeEntry('no way', 'de ninguna manera', 'idiom', 'B1', {
+      variants: {
+        neutral: 'ni hablar',
+        spain: 'ni de broma',
+        mexico: 'ni modo',
+        argentina: 'ni loco',
+      },
+      isColloquial: true,
+      literalMeaning: 'not even as a joke',
+      idiomaticMeaning: 'absolutely not; no chance',
+    }),
+    makeEntry('take it easy', 'tomarlo con calma', 'idiom', 'B1', {
+      variants: {
+        neutral: 'tomarlo con calma',
+        spain: 'tómatelo con calma',
+        mexico: 'tranqui',
+        argentina: 'tranqui',
+      },
+      isColloquial: true,
+      literalMeaning: 'to take it with calm',
+      idiomaticMeaning: 'relax; do not stress about it',
+    }),
+    makeEntry('get along', 'llevarse bien', 'idiom', 'B1', {
+      isColloquial: false,
+      literalMeaning: 'to carry oneself well',
+      idiomaticMeaning: 'to have a good relationship with someone',
+    }),
+    makeEntry('by chance', 'por casualidad', 'idiom', 'B1', {
+      isColloquial: false,
+      literalMeaning: 'by coincidence',
+      idiomaticMeaning: 'accidentally or unexpectedly',
+    }),
+    makeEntry('at the last minute', 'a última hora', 'idiom', 'B1', {
+      variants: {
+        neutral: 'a última hora',
+        spain: 'a última hora',
+        mexico: 'a la mera hora',
+        argentina: 'sobre la hora',
+      },
+      isColloquial: true,
+      literalMeaning: 'at the final hour',
+      idiomaticMeaning: 'just before a deadline or event',
+      noteMexico: '"A la mera hora" is classic Mexican Spanish for at the last moment.',
+    }),
+    makeEntry('make ends meet', 'llegar a fin de mes', 'idiom', 'B2', {
+      isColloquial: true,
+      literalMeaning: 'to arrive at the end of the month',
+      idiomaticMeaning: 'to have enough money to cover living expenses',
+    }),
+    makeEntry('out of the blue', 'de la nada', 'idiom', 'B2', {
+      isColloquial: true,
+      literalMeaning: 'out of nothing',
+      idiomaticMeaning: 'completely unexpectedly without warning',
+    }),
+    makeEntry('have a good time', 'pasarlo bien', 'idiom', 'A2', {
+      variants: {
+        neutral: 'pasarlo bien',
+        spain: 'pasarlo genial',
+        mexico: 'pasarla padre',
+        argentina: 'pasarla bárbaro',
+      },
+      isColloquial: true,
+      literalMeaning: 'to pass it well',
+      idiomaticMeaning: 'to enjoy oneself',
+    }),
+    makeEntry('what a shame', 'qué lástima', 'idiom', 'B1', {
+      variants: {
+        neutral: 'qué lástima',
+        spain: 'qué pena',
+        mexico: 'qué mala onda',
+        argentina: 'qué bajón',
+      },
+      isColloquial: true,
+      literalMeaning: 'what a pity / what a drop',
+      idiomaticMeaning: 'that is unfortunate; what a bummer',
+      noteArgentina: '"Qué bajón" is everyday Argentine for "what a bummer".',
+    }),
+    makeEntry('pay attention', 'prestar atención', 'idiom', 'A2', {
+      variants: {
+        neutral: 'prestar atención',
+        spain: 'hacer caso',
+        mexico: 'poner atención',
+        argentina: 'prestar atención',
+      },
+      isColloquial: false,
+      literalMeaning: 'to lend attention',
+      idiomaticMeaning: 'to focus or listen carefully',
+    }),
+    makeEntry('hang out', 'pasar el rato', 'idiom', 'B1', {
+      variants: {
+        neutral: 'pasar el rato',
+        spain: 'quedar',
+        mexico: 'cotorrear',
+        argentina: 'juntarse',
+      },
+      isColloquial: true,
+      literalMeaning: 'to pass the while',
+      idiomaticMeaning: 'to spend relaxed time together',
+      noteSpain: 'In Spain, "quedar con amigos" is the go-to verb for meeting up.',
+      noteArgentina: 'In Argentina, "juntarse" is the everyday verb for hanging out.',
+    }),
+  ];
+
+  function stripAccents(str) {
+    return String(str || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+  }
+
+  function normalizeText(str) {
+    return String(str || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[¡!¿?.,;:()[\]"{}«»—–]/g, '')
+      .replace(/\s+/g, ' ');
+  }
+
+  function getRegionMeta(region) {
+    return REGION_META[region] || REGION_META.neutral;
+  }
+
+  function getRegionLabel(region) {
+    return getRegionMeta(region).badge;
+  }
+
+  function getRegionShort(region) {
+    return getRegionMeta(region).short;
+  }
+
+  function getSpanishForRegion(entry, region) {
+    if (!entry) return '';
+    const key = REGION_META[region] ? region : 'neutral';
+    return (entry.variants && entry.variants[key]) || entry.es;
+  }
+
+  function getRegionalNote(entry, region) {
+    if (!entry || !entry.regionalNote) return '';
+    const key = REGION_META[region] ? region : 'neutral';
+    return entry.regionalNote[key] || entry.regionalNote.neutral || '';
+  }
+
+  function getEntriesUpToLevel(cefrLevel) {
+    const idx = CEFR_ORDER.indexOf(cefrLevel);
+    const maxIdx = idx === -1 ? 1 : idx; // default B1
+    return ENTRIES.filter((e) => CEFR_ORDER.indexOf(e.cefr) <= maxIdx);
+  }
+
+  // Build fast lookup indexes
+  const englishIndex = new Map();
+  const spanishIndex = new Map();
+  const spanishAsciiIndex = new Map();
+
+  for (const entry of ENTRIES) {
+    const enKey = normalizeText(entry.en);
+    if (!englishIndex.has(enKey)) {
+      englishIndex.set(enKey, entry);
+    }
+
+    const esCandidates = new Set([entry.es]);
+    if (entry.variants) {
+      for (const v of Object.values(entry.variants)) {
+        if (v) esCandidates.add(v);
+      }
+    }
+    for (const candidate of esCandidates) {
+      const esKey = normalizeText(candidate);
+      if (!spanishIndex.has(esKey)) {
+        spanishIndex.set(esKey, entry);
+      }
+      const asciiKey = stripAccents(esKey);
+      if (!spanishAsciiIndex.has(asciiKey)) {
+        spanishAsciiIndex.set(asciiKey, entry);
+      }
+    }
+  }
+
+  function lookupEnglish(word, region) {
+    const norm = normalizeText(word);
+    if (!norm) return null;
+
+    let entry = englishIndex.get(norm);
+    // Basic English plural fallback (cars -> car, glasses stays glasses)
+    if (!entry && norm.length > 3 && norm.endsWith('s') && !norm.endsWith('ss')) {
+      entry = englishIndex.get(norm.slice(0, -1));
+    }
+    if (!entry && norm.length > 4 && norm.endsWith('es')) {
+      entry = englishIndex.get(norm.slice(0, -2));
+    }
+    if (!entry) return null;
+
+    const reg = REGION_META[region] ? region : 'neutral';
+    const spanish = getSpanishForRegion(entry, reg);
+    return {
+      entry,
+      word: entry.en,
+      spanish,
+      translation: entry.en,
+      partOfSpeech: entry.pos,
+      cefr: entry.cefr,
+      isColloquial: entry.isColloquial,
+      literalMeaning: entry.literalMeaning,
+      idiomaticMeaning: entry.idiomaticMeaning,
+      regionalNote: getRegionalNote(entry, reg),
+      regionalEquivalent: spanish,
+      regionLabel: getRegionLabel(reg),
+    };
+  }
+
+  function lookupSpanish(text, region) {
+    const norm = normalizeText(text);
+    if (!norm) return null;
+
+    let entry = spanishIndex.get(norm) || spanishAsciiIndex.get(stripAccents(norm));
+    // Basic Spanish plural fallback (coches -> coche, ciudades -> ciudad)
+    if (!entry && norm.length > 3 && norm.endsWith('s')) {
+      const singular = norm.slice(0, -1);
+      entry = spanishIndex.get(singular) || spanishAsciiIndex.get(stripAccents(singular));
+    }
+    if (!entry && norm.length > 4 && norm.endsWith('es')) {
+      const singular = norm.slice(0, -2);
+      entry = spanishIndex.get(singular) || spanishAsciiIndex.get(stripAccents(singular));
+    }
+    if (!entry) return null;
+
+    const reg = REGION_META[region] ? region : 'neutral';
+    const regionalEquivalent = getSpanishForRegion(entry, reg);
+    const hasRegionalDiff =
+      regionalEquivalent &&
+      normalizeText(regionalEquivalent) !== normalizeText(entry.variants.neutral || entry.es);
+
+    return {
+      entry,
+      translation: entry.en,
+      partOfSpeech: entry.pos,
+      cefr: entry.cefr,
+      isColloquial: Boolean(entry.isColloquial || hasRegionalDiff),
+      literalMeaning: entry.literalMeaning || '',
+      idiomaticMeaning: entry.idiomaticMeaning || '',
+      regionalNote: getRegionalNote(entry, reg),
+      regionalEquivalent,
+      regionLabel: getRegionLabel(reg),
+    };
+  }
+
+  const api = {
+    CEFR_ORDER,
+    REGION_META,
+    ENTRIES,
+    normalizeText,
+    stripAccents,
+    getRegionMeta,
+    getRegionLabel,
+    getRegionShort,
+    getSpanishForRegion,
+    getRegionalNote,
+    getEntriesUpToLevel,
+    lookupEnglish,
+    lookupSpanish,
+  };
+
+  global.SombraDictionary = api;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : self);
